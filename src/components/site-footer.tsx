@@ -1,0 +1,41 @@
+import Link from "next/link";
+import { LogoMark, LogoWordmark } from "./logo";
+import { Container } from "./primitives";
+import { SocialLinks } from "./social";
+
+export function SiteFooter() {
+  return (
+    <footer className="border-t border-line py-12 text-[0.92rem] text-mute">
+      <Container className="grid gap-10 md:grid-cols-[1.5fr_1fr_1fr]">
+        <div>
+          <p className="flex items-center gap-3" aria-label="Lattic">
+            <LogoMark className="w-[32px]" />
+            <LogoWordmark className="w-[96px]" stroke={1.2} />
+          </p>
+          <p className="mt-4 max-w-[40ch] leading-relaxed">
+            A student-run research community for Grades 9 to 12 in India. One page a week, and a mentor who writes back.
+          </p>
+        </div>
+        <nav aria-label="Footer">
+          <ul className="space-y-2.5">
+            <li><Link className="hover:text-paper" href="/#program">How the program works</Link></li>
+            <li><Link className="hover:text-paper" href="/founder">Meet the founder</Link></li>
+            <li><Link className="hover:text-paper" href="/survey">Survey findings</Link></li>
+            <li><Link className="hover:text-paper" href="/mentors">For mentors</Link></li>
+            <li><Link className="hover:text-paper" href="/join">Join the waitlist</Link></li>
+          </ul>
+        </nav>
+        <div className="leading-relaxed">
+          Lattic is student-run and not affiliated with any university.
+          <br />
+          First cohort: April 2027.
+          <br />
+          <a className="text-soft underline decoration-line underline-offset-4 hover:text-paper" href="mailto:research.lattic@gmail.com">
+            research.lattic@gmail.com
+          </a>
+          <SocialLinks className="mt-5" />
+        </div>
+      </Container>
+    </footer>
+  );
+}
