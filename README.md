@@ -15,13 +15,16 @@ npm run build    # production build
 - `/` home: hero, survey dot lattice, quotes, barriers, 8-week program, brief examples, outputs, mentors, FAQ, waitlist prompt
 - `/survey` full survey findings, plus how the survey was run
 - `/mentors` mentor details
-- `/join` student waitlist and mentor application (`?tab=mentor`, `?email=`, `?grade=` pre-fill)
-- `POST /api/join` validates sign-ups (`src/lib/join-schema.ts`) and calls the email step
+- `/waitlist` student waitlist: two short steps, no login (`src/components/waitlist/`)
+- `/r/CODE` a student's invite link. Opens the waitlist with their code filled in
+- `/my/TOKEN` a student's own page: friend count, invite link, remove me. The link is the key, so treat it as a secret
+- `/join?tab=mentor` mentor application (plain `/join` goes to `/waitlist`)
+- `/admin` everything in the database. Opens only with a code sent to research.lattic@gmail.com
+- `/privacy`, `/terms` drafts: the team must read them before launch
 
 ## Where things live
 
 - All copy and survey numbers: `src/lib/content.ts`
-- 21st.dev component: `src/components/ui/stepper.tsx` (Origin UI Stepper)
 - FAQ: Aceternity UI Expandable Card, `src/components/expandable-card-demo-standard.tsx` + `src/hooks/use-outside-click.tsx`
 - Animated SVG doodles and FAQ artwork: `src/components/doodles.tsx` (keyframes in `globals.css`, `.dd-*`)
 
@@ -31,10 +34,25 @@ npm run build    # production build
 - Logo: redrawn as SVG from "Lattic logo.jpeg" in `src/lib/logo.ts` (52 dot positions + stencil outline paths); components in `src/components/logo.tsx`
 - Intro on the home page: `src/components/motion/intro.tsx` (plays once per full load, has a Skip button)
 - Scroll effects by data attribute (`data-split`, `data-up`, `data-parallax`, `data-count`, `data-bars`, `data-scrub-words`, `data-magnetic`): `src/components/motion/scroll-fx.tsx`, mounted at the end of each page
-- Card deal (adapted from a community component): `src/components/ui/card-deal.tsx`, used by `brief-deal.tsx`
 - Everything respects "reduce motion": no intro, no hidden-then-revealed content
 
-## Still to set up
+## Database
 
-1. **Emails** (`src/lib/email.ts`): both messages are written (one to the person, one to the admin). Until a provider is connected they are only logged. Set `EMAIL_PROVIDER_API_KEY`, `EMAIL_FROM` and `ADMIN_EMAIL`, then put the provider's send call in `deliver()`.
-2. **Storage**: sign-ups are not saved anywhere yet. Save the entry in `src/app/api/join/route.ts` before sending emails.
+Postgres (Neon). Tables are in `db/schema.sql`, in a private schema called `lattic`. Every Vercel build creates anything missing first (`vercel-build` in `package.json`). It never deletes data. On your own computer: put `DATABASE_URL` in `.env.local`, then run `node --env-file=.env.local scripts/migrate.mjs`.
+
+## Settings (Vercel → Settings → Environment Variables)
+
+| Name | What it does |
+| --- | --- |
+| `DATABASE_URL` | Added by Neon |
+| `RESEND_API_KEY` | Turns emails on. Without it, sign-ups save, no emails go out and admin sign-in is off |
+| `EMAIL_FROM` | Sender, such as `Lattic <hello@yourdomain>` |
+| `RESEND_WEBHOOK_SECRET` | Lets bounced addresses stop counting. Webhook address: `/api/webhooks/resend` |
+| `NEXT_PUBLIC_SITE_URL` | Your real address, used in email links |
+
+Never put real values, or any student's details, in this repo.
+
+## Rules worth knowing
+
+- Everyone on the waitlist has early access. 3 friends give priority access (`FRIENDS_FOR_PRIORITY` in `src/lib/waitlist.ts`)
+- A friend counts from step 1, once per inbox. Removed students and bounced addresses don't count

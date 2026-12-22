@@ -8,7 +8,7 @@ import { Intro } from "@/components/motion/intro";
 import { VelocityMarquee } from "@/components/velocity-marquee";
 import ExpandableCardDemo from "@/components/expandable-card-demo-standard";
 import { DashedRing, DeskIcon, QuestionScribble, ReplyIcon } from "@/components/doodles";
-import { WaitlistTeaser } from "@/components/waitlist-teaser";
+import { WaitlistCta } from "@/components/waitlist-cta";
 import { LogoMark } from "@/components/logo";
 import { DIFFERENT, FAMILIAR, OUTPUTS } from "@/lib/content";
 
@@ -33,15 +33,15 @@ export default function Home() {
               helps you the whole way. No lab needed.
             </p>
             <div data-hero-reveal className="flex flex-wrap gap-3">
-              <ButtonLink href="/join">Join the waitlist</ButtonLink>
+              <ButtonLink href="/waitlist">Join the waitlist</ButtonLink>
               <ButtonLink href="/#program" variant="quiet">
                 See how it works
               </ButtonLink>
             </div>
             <ul data-hero-reveal className="mt-10 inline-grid grid-cols-[auto_auto] text-[0.85rem] text-mute sm:text-[0.92rem]">
               {[
-                ["Grades 9–12", "anywhere in India"],
-                ["8 weeks", "to Demo Day"],
+                ["Grades 9–12", "no experience needed"],
+                ["Free", "first cohort, April 2027"],
               ].map(([big, small], i) => (
                 <li key={big} className={i === 0 ? "pr-4 sm:pr-7" : "border-l border-line px-4 sm:px-7"}>
                   <strong className="font-display block text-[1.3rem] leading-tight font-medium whitespace-nowrap text-paper sm:text-[1.6rem]">
@@ -169,7 +169,7 @@ export default function Home() {
         </div>
       </Section>
 
-      <WaitlistTeaser />
+      <WaitlistCta />
       <ScrollFx />
     </>
   );

@@ -171,44 +171,6 @@ export const WEEKS = [
   { title: "Demo Day", task: "Give a 5-minute talk on what you found.", mentor: "Mentors and peers score the talks. Everyone who completes Lattic gets a certificate of completion, and only the winners get a certificate of achievement.", output: "A 5-minute talk" },
 ];
 
-/* ---------- One-page brief examples ---------- */
-
-export const BRIEF_FIELDS = [
-  "Question",
-  "Why it matters",
-  "Two things I already know",
-  "How I would test it",
-  "What I need",
-  "What I would ask a mentor",
-];
-
-export const BRIEFS = [
-  {
-    id: "observe",
-    tab: "Observational study, Grade 10",
-    fields: [
-      "How do afternoon temperatures differ between ground-floor and top-floor classrooms, and how do students rate their focus in each?",
-      "Many schools run without cooling in summer, yet timetables rarely account for differences in room heat.",
-      "Studies link indoor heat to slower recall, and top-floor concrete roofs absorb more sun.",
-      "Log temperature and humidity twice a day in two paired rooms for ten school days, with a short focus check.",
-      "One thermometer-hygrometer, a teacher's permission and a spreadsheet.",
-      "Is ten days enough to see a pattern, and how should I control for different subjects taught in each room?",
-    ],
-  },
-  {
-    id: "data",
-    tab: "Open data project, Grade 11",
-    fields: [
-      "Do Indian cities with more tree cover record lower peak summer temperatures?",
-      "Heatwaves are getting longer, and city tree planting is a cheap measure that councils can act on.",
-      "Shade and evaporation cool streets, and dense concrete holds heat into the night.",
-      "Match public tree-cover estimates with five years of weather station highs for 20 cities and compare.",
-      "Two public datasets, a spreadsheet and a free charting tool.",
-      "How do I account for cities that are near the coast, since the sea also lowers temperatures?",
-    ],
-  },
-];
-
 /* ---------- Outputs ---------- */
 
 export const OUTPUTS = [
@@ -229,18 +191,6 @@ export const MENTOR_GETS = [
   "A LinkedIn recommendation.",
   "Written confirmation of your mentorship.",
   "If the pilot goes well, a paid mentor spot in the next cohort.",
-];
-
-/* ---------- FAQ ---------- */
-
-export const FAQ = [
-  { q: "Who is it for?", a: "Students in Grades 9 to 12, anywhere in India. No experience or contacts needed, just a question you're curious about." },
-  { q: "Do I need a lab?", a: "No. Projects are surveys, public datasets, short literature reviews or simple computational work." },
-  { q: "How does a week work?", a: "A short lesson for the whole cohort, then time with your pod on your own project, ending with a Paper of the Week." },
-  { q: "Who are the mentors?", a: "Undergrad and master's students, matched to your field where possible." },
-  { q: "Is it free?", a: "Free to apply. We're working to keep the cohort free or close to it." },
-  { q: "Is Lattic part of a university?", a: "No. It's student-run and independent." },
-  { q: "Do my parents need to agree?", a: "If you're under 18, yes. We ask for a parent or guardian's email when you sign up, and we only use your details for admissions." },
 ];
 
 /* ---------- Survey page charts (percent of all respondents unless noted) ---------- */

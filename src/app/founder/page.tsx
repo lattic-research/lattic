@@ -9,12 +9,8 @@ export const metadata: Metadata = {
   description: "Naman Pareek is a Class 11 student and published researcher who started Lattic.",
 };
 
-/*
- * Founder page. Facts given: Naman Pareek, Class 11, Medical stream, aspiring researcher, has published a research
- * paper. The story beats below are written to sound like him; review and edit them so every line is true.
- * PAPER_URL is a placeholder: replace "#" with the link to the published paper.
- */
-const PAPER_URL = "#";
+/** Paste the link to the published paper here. The "Read the paper" button stays hidden until there is one. */
+const PAPER_URL = "";
 
 const STORY = [
   {
@@ -113,13 +109,13 @@ export default function FounderPage() {
             <h2 className="font-display mt-2 text-[clamp(1.6rem,3vw,2.2rem)] leading-tight font-medium">My first research paper</h2>
             <p className="mt-2 max-w-[48ch] text-soft">Written in Class 11, alongside school. The paper that taught me most of what Lattic now teaches.</p>
           </div>
-          <a
+          {PAPER_URL && <a
             href={PAPER_URL}
             data-magnetic
             className="inline-flex items-center justify-center rounded-xl bg-apricot px-[1.35rem] py-4 leading-none font-semibold text-ink transition-colors hover:bg-[#ffc3a3]"
           >
             Read the paper
-          </a>
+          </a>}
         </div>
       </Section>
 
@@ -162,7 +158,7 @@ export default function FounderPage() {
           </p>
           <p data-up className="font-display mt-5 text-[1.4rem] text-apricot italic">Naman</p>
           <div data-up className="mt-8 flex flex-wrap justify-center gap-3">
-            <ButtonLink href="/join">Join the waitlist</ButtonLink>
+            <ButtonLink href="/waitlist">Join the waitlist</ButtonLink>
             <ButtonLink href="/#program" variant="quiet">
               See how it works
             </ButtonLink>

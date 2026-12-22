@@ -300,7 +300,7 @@ export default function SurveyPage() {
         <div className="flex flex-col items-start gap-6 md:flex-row md:items-center md:justify-between">
           <H2>Built from what students asked for.</H2>
           <div className="flex flex-wrap gap-3">
-            <ButtonLink href="/join">Join the waitlist</ButtonLink>
+            <ButtonLink href="/waitlist">Join the waitlist</ButtonLink>
             <ButtonLink href="/#program" variant="quiet">
               See how the 8 weeks run
             </ButtonLink>

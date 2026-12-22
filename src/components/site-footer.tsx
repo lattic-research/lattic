@@ -8,12 +8,13 @@ export function SiteFooter() {
     <footer className="border-t border-line py-12 text-[0.92rem] text-mute">
       <Container className="grid gap-10 md:grid-cols-[1.5fr_1fr_1fr]">
         <div>
-          <p className="flex items-center gap-3" aria-label="Lattic">
+          <p className="flex items-center gap-3">
+            <span className="sr-only">Lattic</span>
             <LogoMark className="w-[32px]" />
             <LogoWordmark className="w-[96px]" stroke={1.2} />
           </p>
           <p className="mt-4 max-w-[40ch] leading-relaxed">
-            A student-run research community for Grades 9 to 12 in India. One page a week, and a mentor who writes back.
+            A student-run research community for Grades 9 to 12. One page a week, and a mentor who writes back.
           </p>
         </div>
         <nav aria-label="Footer">
@@ -22,7 +23,9 @@ export function SiteFooter() {
             <li><Link className="hover:text-paper" href="/founder">Meet the founder</Link></li>
             <li><Link className="hover:text-paper" href="/survey">Survey findings</Link></li>
             <li><Link className="hover:text-paper" href="/mentors">For mentors</Link></li>
-            <li><Link className="hover:text-paper" href="/join">Join the waitlist</Link></li>
+            <li><Link className="hover:text-paper" href="/privacy">Privacy Policy</Link></li>
+            <li><Link className="hover:text-paper" href="/terms">Terms</Link></li>
+            <li><Link className="hover:text-paper" href="/waitlist">Join the waitlist</Link></li>
           </ul>
         </nav>
         <div className="leading-relaxed">

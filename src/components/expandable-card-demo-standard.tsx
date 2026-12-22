@@ -14,12 +14,14 @@
 
 import React, { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 
+import Link from "next/link";
 import { createPortal } from "react-dom";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { useOutsideClick } from "@/hooks/use-outside-click";
 import { FaqArt, type FaqArtKind } from "@/components/doodles";
 
 const noop = () => () => {};
+const MotionLink = motion.create(Link);
 
 export default function ExpandableCardDemo() {
   const [active, setActive] = useState<(typeof cards)[number] | boolean | null>(null);
@@ -49,6 +51,26 @@ export default function ExpandableCardDemo() {
   }, [active]);
 
   useOutsideClick(ref, () => setActive(null));
+
+  // Keyboard: focus moves into the open card, stays there, and returns to the question when it closes.
+  const isOpen = Boolean(active && typeof active === "object");
+  useEffect(() => {
+    if (!isOpen) return;
+    const opener = document.activeElement as HTMLElement | null;
+    ref.current?.focus({ preventScroll: true });
+    const trap = (e: KeyboardEvent) => {
+      if (e.key !== "Tab" || !ref.current) return;
+      const stops = [...ref.current.querySelectorAll<HTMLElement>("a, button")];
+      e.preventDefault();
+      const i = stops.indexOf(document.activeElement as HTMLElement);
+      stops[(i + (e.shiftKey ? stops.length - 1 : 1)) % stops.length]?.focus();
+    };
+    window.addEventListener("keydown", trap);
+    return () => {
+      window.removeEventListener("keydown", trap);
+      opener?.focus({ preventScroll: true });
+    };
+  }, [isOpen]);
 
   return (
     <MotionConfig reducedMotion="user">
@@ -92,10 +114,11 @@ export default function ExpandableCardDemo() {
             <motion.div
               layoutId={`card-${active.title}-${id}`}
               ref={ref}
+              tabIndex={-1}
               role="dialog"
               aria-modal="true"
               aria-label={active.title}
-              className="flex max-h-[calc(100svh-24px)] w-full max-w-[500px] flex-col sm:max-h-[calc(100svh-48px)] overflow-hidden rounded-3xl border border-line bg-surface"
+              className="flex max-h-[calc(100svh-24px)] w-full max-w-[500px] flex-col sm:max-h-[calc(100svh-48px)] outline-none overflow-hidden rounded-3xl border border-line bg-surface"
             >
               <motion.div layoutId={`image-${active.title}-${id}`} className="shrink-0">
                 <FaqArt kind={active.art} className="h-40 w-full sm:h-56 md:h-64" />
@@ -113,14 +136,14 @@ export default function ExpandableCardDemo() {
                     </motion.p>
                   </div>
 
-                  <motion.a
+                  <MotionLink
                     layoutId={`button-${active.title}-${id}`}
                     href={active.ctaLink}
                     onClick={() => setActive(null)}
                     className="shrink-0 px-4 py-3 text-sm rounded-full font-bold bg-apricot text-ink"
                   >
                     {active.ctaText}
-                  </motion.a>
+                  </MotionLink>
                 </div>
                 <div className="relative px-4 pt-1 pb-6 sm:px-5">
                   <motion.div
@@ -141,7 +164,7 @@ export default function ExpandableCardDemo() {
         </MotionConfig>,
         document.body,
       )}
-      <ul className="max-w-2xl mx-auto w-full gap-4">
+      <div className="max-w-2xl mx-auto w-full gap-4">
         {cards.map((card) => (
           <motion.div
             layoutId={`card-${card.title}-${id}`}
@@ -176,16 +199,15 @@ export default function ExpandableCardDemo() {
                 </motion.p>
               </div>
             </div>
-            <motion.button
+            <motion.span
               layoutId={`button-${card.title}-${id}`}
-              tabIndex={-1}
               className="px-4 py-2 text-sm rounded-full font-bold bg-surface-2 hover:bg-apricot hover:text-ink text-paper mt-4 md:mt-0"
             >
               {card.ctaText}
-            </motion.button>
+            </motion.span>
           </motion.div>
         ))}
-      </ul>
+      </div>
     </MotionConfig>
   );
 }
@@ -236,11 +258,11 @@ type FaqCard = {
 
 const cards: FaqCard[] = [
   {
-    description: "Grades 9 to 12, anywhere in India.",
+    description: "Grades 9 to 12.",
     title: "Who is it for?",
     art: "who",
     ctaText: "Join",
-    ctaLink: "/join",
+    ctaLink: "/waitlist",
     content: () => (
       <p>
         Any student in Grades 9 to 12 with a question they can&apos;t stop thinking about. You don&apos;t need experience,
@@ -292,15 +314,14 @@ const cards: FaqCard[] = [
     ),
   },
   {
-    description: "Free to apply.",
+    description: "Yes, the first cohort is.",
     title: "Is it free?",
     art: "free",
     ctaText: "Join",
-    ctaLink: "/join",
+    ctaLink: "/waitlist",
     content: () => (
       <p>
-        Applying costs nothing. <br /> <br /> We&apos;re working to keep the cohort itself free or close to it, because
-        money shouldn&apos;t decide who gets to do research.
+        The first cohort is completely free, because money shouldn&apos;t decide who gets to do research.
       </p>
     ),
   },
@@ -309,7 +330,7 @@ const cards: FaqCard[] = [
     title: "Is Lattic part of a university?",
     art: "independent",
     ctaText: "Join",
-    ctaLink: "/join",
+    ctaLink: "/waitlist",
     content: () => (
       <p>
         Lattic is independent: started by a student, built for students, and not affiliated with any university.
@@ -321,11 +342,11 @@ const cards: FaqCard[] = [
     title: "Do my parents need to agree?",
     art: "parents",
     ctaText: "Join",
-    ctaLink: "/join",
+    ctaLink: "/waitlist",
     content: () => (
       <p>
-        If you&apos;re under 18, we ask for a parent or guardian&apos;s email when you sign up, and you confirm they&apos;re
-        okay with it. <br /> <br /> Your details are only used for admissions. Never sold, never shared with advertisers.
+        Ask them before you join the waitlist. Before you get a seat, we&apos;ll ask a parent or guardian to agree.
+        <br /> <br /> Your details are never sold and never shared with advertisers.
       </p>
     ),
   },

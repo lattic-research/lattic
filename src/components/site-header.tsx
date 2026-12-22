@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { LogoMark, LogoWordmark } from "./logo";
 import { Container } from "./primitives";
@@ -15,9 +15,30 @@ const LINKS = [
   { href: "/survey", label: "Survey" },
 ];
 
+function NavLinks({ pathname }: { pathname: string }) {
+  return (
+    <ul className="flex gap-8 text-[0.95rem] font-medium">
+      {LINKS.map((l) => (
+        <li key={l.href}>
+          <Link
+            href={l.href}
+            aria-current={pathname === l.href ? "page" : undefined}
+            className={cn("text-mute transition-colors hover:text-paper", pathname === l.href && "text-paper")}
+          >
+            {l.label}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function CurrentNavLinks() {
+  return <NavLinks pathname={usePathname()} />;
+}
+
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
-  const pathname = usePathname();
 
   return (
     <header className="sticky top-0 z-30 border-b border-line/60 bg-ink/85 backdrop-blur-md">
@@ -32,23 +53,15 @@ export function SiteHeader() {
         </Link>
 
         <nav aria-label="Primary" className="hidden md:block">
-          <ul className="flex gap-8 text-[0.95rem] font-medium">
-            {LINKS.map((l) => (
-              <li key={l.href}>
-                <Link
-                  href={l.href}
-                  className={cn("text-mute transition-colors hover:text-paper", pathname === l.href && "text-paper")}
-                >
-                  {l.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          {/* The current page isn't known in advance on private student pages, so the plain links show first. */}
+          <Suspense fallback={<NavLinks pathname="" />}>
+            <CurrentNavLinks />
+          </Suspense>
         </nav>
 
         <div className="flex items-center gap-2">
           <Link
-            href="/join"
+            href="/waitlist"
             className="rounded-xl bg-apricot px-4 py-2.5 text-[0.92rem] font-semibold whitespace-nowrap text-ink transition-colors hover:bg-[#ffc3a3]"
           >
             <span className="sm:hidden">Join</span>

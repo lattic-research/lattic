@@ -44,7 +44,7 @@ export function Intro() {
             onComplete: () => split.revert(),
           });
         }
-        gsap.from("[data-hero-reveal]", { y: 28, autoAlpha: 0, duration: 0.9, ease: "expo.out", stagger: 0.07, delay: delay + 0.25 });
+        gsap.from(document.querySelectorAll("[data-hero-reveal]"), { y: 28, autoAlpha: 0, duration: 0.9, ease: "expo.out", stagger: 0.07, delay: delay + 0.25 });
       };
 
       if (played || prefersReducedMotion()) {

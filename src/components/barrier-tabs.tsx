@@ -71,7 +71,7 @@ export function BarrierTabs() {
             <span className="font-semibold text-lilac">What changes for you: </span>
             {b.change}
           </p>
-          <ButtonLink href="/join" className="mt-7">
+          <ButtonLink href="/waitlist" className="mt-7">
             Join the waitlist
           </ButtonLink>
         </div>

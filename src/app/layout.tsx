@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Fraunces, Onest } from "next/font/google";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { BackButton } from "@/components/back-button";
+import { siteUrl } from "@/lib/server/email";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -17,12 +19,15 @@ const onest = Onest({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl()),
+  openGraph: { siteName: "Lattic", type: "website" },
+  twitter: { card: "summary_large_image" },
   title: {
-    default: "Lattic | Student-run research community, India",
+    default: "Lattic | Do your own research, with a mentor",
     template: "%s | Lattic",
   },
   description:
-    "A student-run, 8-week research cohort for Grades 9 to 12 anywhere in India. Pick a real question, collect real data and present it at Demo Day. No lab needed.",
+    "A student-run, 8-week research cohort for Grades 9 to 12. Pick a real question, collect real data and present it at Demo Day. No lab needed, and the first cohort is free.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -39,7 +44,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <style>{"[data-intro]{display:none!important}"}</style>
         </noscript>
         <SiteHeader />
-        <BackButton />
+        <Suspense>
+          <BackButton />
+        </Suspense>
         <main id="main" className="flex-1">
           {children}
         </main>

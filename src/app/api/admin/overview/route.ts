@@ -1,0 +1,32 @@
+import { guarded } from "@/lib/server/admin";
+import { one, query } from "@/lib/server/db";
+import { json } from "@/lib/server/security";
+import { emailConnected } from "@/lib/server/email";
+
+const LIVE = "FROM lattic.students s WHERE s.removed_at IS NULL";
+const DAY = "(now() AT TIME ZONE 'Asia/Kolkata')::date";
+const LOCAL = "(s.created_at AT TIME ZONE 'Asia/Kolkata')::date";
+
+export const GET = guarded(async () => {
+  const group = (expr: string) => query<{ label: string; n: number }>(`SELECT ${expr} AS label, count(*)::int AS n ${LIVE} GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 12`);
+  // "delhi" and "Delhi" count together, shown the way most students typed it.
+  const places = (c: "city" | "school") => query(`SELECT mode() WITHIN GROUP (ORDER BY s.${c}) AS label, count(*)::int AS n ${LIVE} AND s.${c} IS NOT NULL GROUP BY lower(s.${c}) ORDER BY 2 DESC, 1 LIMIT 12`);
+  const [totals, days, grades, topics, heard, cities, schools, emails, mentors, top] = await Promise.all([
+    one(`SELECT count(*)::int AS total, count(*) FILTER (WHERE ${LOCAL}=${DAY})::int AS today, count(*) FILTER (WHERE ${LOCAL} > ${DAY} - 7)::int AS week,
+         count(*) FILTER (WHERE s.completed_at IS NULL)::int AS unfinished, count(*) FILTER (WHERE s.referred_by IS NOT NULL)::int AS invited,
+         count(*) FILTER (WHERE cardinality(s.flags)>0)::int AS flagged, count(*) FILTER (WHERE s.bounced_at IS NOT NULL)::int AS bounced,
+         (SELECT count(*)::int FROM lattic.students WHERE removed_at IS NOT NULL) AS removed,
+         (SELECT count(*)::int FROM (SELECT f.referred_by FROM lattic.students f JOIN lattic.students r ON r.id=f.referred_by AND r.removed_at IS NULL WHERE f.removed_at IS NULL AND f.bounced_at IS NULL GROUP BY 1 HAVING count(*)>=3) x) AS priority ${LIVE}`),
+    query(`SELECT to_char(d,'YYYY-MM-DD') AS day, (SELECT count(*)::int ${LIVE} AND ${LOCAL}=d::date) AS n FROM generate_series(${DAY}-29, ${DAY}, interval '1 day') d`),
+    group("CASE WHEN s.grade='Other' THEN 'Other' ELSE 'Grade '||s.grade END"),
+    query(`SELECT t AS label, count(*)::int AS n FROM lattic.students s, unnest(s.topics) t WHERE s.removed_at IS NULL GROUP BY 1 ORDER BY 2 DESC, 1`),
+    group("coalesce(s.heard_from,'Not answered yet')"),
+    places("city"),
+    places("school"),
+    query("SELECT status AS label, count(*)::int AS n FROM lattic.emails WHERE kind='welcome' GROUP BY 1 ORDER BY 2 DESC"),
+    one("SELECT count(*)::int AS n FROM lattic.mentor_applications"),
+    query(`SELECT r.id, r.name, r.referral_code, count(*)::int AS n FROM lattic.students f JOIN lattic.students r ON r.id=f.referred_by WHERE f.removed_at IS NULL AND f.bounced_at IS NULL AND r.removed_at IS NULL GROUP BY 1,2,3 ORDER BY 4 DESC, 2 LIMIT 20`),
+  ]);
+  const unsent = await one(`SELECT count(*)::int AS n ${LIVE} AND s.bounced_at IS NULL AND NOT EXISTS (SELECT 1 FROM lattic.emails e WHERE e.student_id=s.id AND e.kind='welcome' AND e.status IN ('sent','delivered','complained','bounced'))`);
+  return json({ ok: true, totals, days, grades, topics, heard, cities, schools, emails, mentors: mentors?.n, top, unsent: unsent?.n, emailConnected: emailConnected() });
+});

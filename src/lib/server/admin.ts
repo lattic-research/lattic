@@ -1,0 +1,130 @@
+import "server-only";
+import { cookies } from "next/headers";
+import { connection } from "next/server";
+import { one, query } from "./db";
+import { json, newSixDigitCode, newToken, sameOrigin, sha256 } from "./security";
+import { emailConnected, sendAdminCode } from "./email";
+
+/** The only address that can open the admin page. On purpose this is in the code, not a setting. */
+export const ADMIN_EMAIL = "research.lattic@gmail.com";
+const SESSION = "lattic_admin";
+const ATTEMPT = "lattic_admin_attempt";
+const cookie = (maxAge: number) => ({ httpOnly: true, sameSite: "strict" as const, secure: process.env.NODE_ENV === "production", path: "/", maxAge });
+
+export async function startSignIn(email: string): Promise<{ ok: true } | { ok: false; error: string }> {
+  if (!emailConnected() && process.env.NODE_ENV === "production") return { ok: false, error: "Email isn't connected yet, so codes can't be sent. Add RESEND_API_KEY in Vercel first." };
+  const attempt = newToken();
+  // The code only works in the browser that asked for it.
+  (await cookies()).set(ATTEMPT, attempt, cookie(600));
+  // Same answer for every address, so the page doesn't reveal which one is the admin.
+  if (email.trim().toLowerCase() !== ADMIN_EMAIL) return { ok: true };
+  const code = newSixDigitCode();
+  await query("DELETE FROM lattic.admin_codes WHERE expires_at < now()");
+  await query("INSERT INTO lattic.admin_codes (id, code_hash, expires_at) VALUES ($1,$2, now() + interval '10 minutes')", [sha256(attempt), sha256(`${attempt}:${code}`)]);
+  if (!emailConnected()) {
+    console.info(`[admin] development code: ${code}`);
+    return { ok: true };
+  }
+  const r = await sendAdminCode(ADMIN_EMAIL, code);
+  return r.status === "sent" ? { ok: true } : { ok: false, error: "The code couldn't be sent. Check Resend, then try again." };
+}
+
+export async function finishSignIn(code: string): Promise<boolean> {
+  const jar = await cookies();
+  const attempt = jar.get(ATTEMPT)?.value;
+  if (!attempt || !/^\d{6}$/.test(code)) return false;
+  // Counting the try and checking it happen together, so many tries at once can't slip past the limit.
+  const row = await one<{ code_hash: string }>("UPDATE lattic.admin_codes SET attempts = attempts + 1 WHERE id=$1 AND expires_at > now() AND attempts < 5 RETURNING code_hash", [sha256(attempt)]);
+  if (!row || row.code_hash !== sha256(`${attempt}:${code}`)) return false;
+  await query("DELETE FROM lattic.admin_codes WHERE id=$1", [sha256(attempt)]);
+  await query("DELETE FROM lattic.admin_sessions WHERE expires_at < now()");
+  const session = newToken();
+  await query("INSERT INTO lattic.admin_sessions (id, expires_at) VALUES ($1, now() + interval '12 hours')", [sha256(session)]);
+  jar.delete(ATTEMPT);
+  jar.set(SESSION, session, cookie(12 * 3600));
+  await log("signed in");
+  return true;
+}
+
+export async function signOut() {
+  const jar = await cookies();
+  const s = jar.get(SESSION)?.value;
+  if (s) await query("DELETE FROM lattic.admin_sessions WHERE id=$1", [sha256(s)]);
+  jar.delete(SESSION);
+}
+
+async function signedIn(): Promise<boolean> {
+  const s = (await cookies()).get(SESSION)?.value;
+  return Boolean(s && (await one("SELECT 1 AS x FROM lattic.admin_sessions WHERE id=$1 AND expires_at > now()", [sha256(s)])));
+}
+
+/** Wraps every admin route: no valid session, no data. */
+export function guarded<C>(fn: (request: Request, ctx: C) => Promise<Response>) {
+  return async (request: Request, ctx: C): Promise<Response> => {
+    await connection(); // always answered live, never prepared at build time
+    try {
+      if (request.method !== "GET" && !sameOrigin(request)) return json({ ok: false, error: "Not allowed." }, 403);
+      if (!(await signedIn())) return json({ ok: false, signedOut: true, error: "Sign in again." }, 401);
+      return await fn(request, ctx);
+    } catch (err) {
+      console.error("[admin]", err);
+      return json({ ok: false, error: "Something went wrong. Try again." }, 500);
+    }
+  };
+}
+
+export async function log(action: string, studentId: string | null = null, detail: Record<string, unknown> = {}) {
+  await query("INSERT INTO lattic.admin_log (action, student_id, detail) VALUES ($1,$2,$3)", [action, studentId, detail]);
+}
+
+/* ---------- Student list: shared by the page and the download ---------- */
+
+/** Every column we hold, except the secret page link. */
+export const STUDENT_SELECT = `
+  SELECT s.id, s.created_at, s.updated_at, s.completed_at, s.name, s.email, s.grade, s.grade_other, s.city, s.school, s.topics, s.question,
+         s.phone_country, s.phone, s.heard_from, s.heard_other, s.referral_code, s.referred_by, s.referred_code, i.name AS invited_by,
+         i.referral_code AS invited_by_code, coalesce(fr.n, 0)::int AS friends, s.consent_text, s.consent_at, s.source, s.network_id, s.flags,
+         s.bounced_at, s.removed_at, s.admin_note,
+         (SELECT e.status FROM lattic.emails e WHERE e.student_id=s.id AND e.kind='welcome' ORDER BY e.created_at DESC LIMIT 1) AS email_status
+  FROM lattic.students s
+  LEFT JOIN lattic.students i ON i.id = s.referred_by
+  LEFT JOIN (SELECT f.referred_by, count(*) AS n FROM lattic.students f WHERE f.referred_by IS NOT NULL AND f.removed_at IS NULL AND f.bounced_at IS NULL GROUP BY 1) fr ON fr.referred_by = s.id`;
+
+const SORTS: Record<string, string> = { newest: "s.created_at DESC", oldest: "s.created_at ASC", friends: "coalesce(fr.n,0) DESC, s.created_at ASC", name: "lower(s.name) ASC" };
+
+export function studentFilters(params: URLSearchParams) {
+  const where: string[] = [];
+  const values: unknown[] = [];
+  const add = (sql: string, v: unknown) => {
+    values.push(v);
+    where.push(sql.replaceAll("?", `$${values.length}`));
+  };
+  const q = params.get("q")?.trim();
+  if (q) add("(s.name ILIKE ? OR s.email ILIKE ? OR s.phone ILIKE ? OR s.school ILIKE ? OR s.city ILIKE ? OR s.referral_code ILIKE ? OR s.question ILIKE ?)", `%${q.replace(/[\\%_]/g, "\\$&")}%`);
+  if (params.get("grade")) add("s.grade = ?", params.get("grade"));
+  if (params.get("topic")) add("? = ANY(s.topics)", params.get("topic"));
+  if (params.get("heard")) add("s.heard_from = ?", params.get("heard"));
+  if (params.get("city")) add("lower(s.city) = lower(?)", params.get("city"));
+  if (params.get("school")) add("lower(s.school) = lower(?)", params.get("school"));
+  const status = params.get("status");
+  const states: Record<string, string> = {
+    unfinished: "s.completed_at IS NULL",
+    finished: "s.completed_at IS NOT NULL",
+    priority: "coalesce(fr.n,0) >= 3",
+    invited: "s.referred_by IS NOT NULL",
+    flagged: "cardinality(s.flags) > 0",
+    bounced: "s.bounced_at IS NOT NULL",
+  };
+  if (status && states[status]) where.push(states[status]);
+  if (status === "removed") where.push("s.removed_at IS NOT NULL");
+  else if (status !== "all") where.push("s.removed_at IS NULL");
+  return { where: where.length ? `WHERE ${where.join(" AND ")}` : "", values, order: `ORDER BY ${SORTS[params.get("sort") ?? ""] ?? SORTS.newest}` };
+}
+
+export const TABLES = {
+  emails: "SELECT e.created_at, e.updated_at, e.kind, e.to_email, e.subject, e.status, e.error, e.provider_id, e.student_id, s.name AS student FROM lattic.emails e LEFT JOIN lattic.students s ON s.id=e.student_id ORDER BY e.created_at DESC",
+  mentors: "SELECT id, created_at, name, email, institution, degree, field, hours, profile_url, why FROM lattic.mentor_applications ORDER BY created_at DESC",
+  activity: "SELECT l.at, l.action, l.student_id, s.name AS student, l.detail FROM lattic.admin_log l LEFT JOIN lattic.students s ON s.id=l.student_id ORDER BY l.id DESC",
+} as const;
+export type TableName = keyof typeof TABLES;
+export const isTable = (n: string): n is TableName => Object.hasOwn(TABLES, n);
