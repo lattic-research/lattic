@@ -14,8 +14,8 @@ export default function Image() {
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", width: 640 }}>
           <div style={{ display: "flex", fontSize: 30, letterSpacing: 12 }}>LATTIC</div>
           <div style={{ display: "flex", flexDirection: "column" }}>
-            <div style={{ display: "flex", fontSize: 70, lineHeight: 1.06, letterSpacing: -2 }}>Got a question you can&apos;t stop thinking about?</div>
-            <div style={{ display: "flex", marginTop: 28, fontSize: 32, lineHeight: 1.35, color: "#cfd0d4" }}>Turn it into real research in 8 weeks, with a mentor.</div>
+            <div style={{ display: "flex", fontSize: 70, lineHeight: 1.06, letterSpacing: -2 }}>Real research, with a mentor.</div>
+            <div style={{ display: "flex", marginTop: 28, fontSize: 32, lineHeight: 1.35, color: "#cfd0d4" }}>Your own question, real data and a Demo Day, in 8 weeks.</div>
           </div>
           <div style={{ display: "flex", fontSize: 28, color: "#ffb088" }}>Grades 9 to 12. First cohort free.</div>
         </div>
