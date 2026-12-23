@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useState, useSyncExternalStore } from "react";
 import { Menu, X } from "lucide-react";
 import { LogoMark, LogoWordmark } from "./logo";
 import { Container } from "./primitives";
 import { cn } from "@/lib/utils";
+import { finishedStudent, watchStudent } from "./waitlist/client";
 
 const LINKS = [
   { href: "/#program", label: "How it works" },
@@ -39,6 +40,7 @@ function CurrentNavLinks() {
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const student = useSyncExternalStore(watchStudent, finishedStudent, () => "");
 
   return (
     <header className="sticky top-0 z-30 border-b border-line/60 bg-ink/85 backdrop-blur-md">
@@ -61,11 +63,18 @@ export function SiteHeader() {
 
         <div className="flex items-center gap-2">
           <Link
-            href="/waitlist"
+            href={student ? `/my/${student}` : "/waitlist"}
+            prefetch={student ? false : undefined}
             className="rounded-xl bg-apricot px-4 py-2.5 text-[0.92rem] font-semibold whitespace-nowrap text-ink transition-colors hover:bg-[#ffc3a3]"
           >
-            <span className="sm:hidden">Join</span>
-            <span className="hidden sm:inline">Join the waitlist</span>
+            {student ? (
+              "My page"
+            ) : (
+              <>
+                <span className="sm:hidden">Join</span>
+                <span className="hidden sm:inline">Join the waitlist</span>
+              </>
+            )}
           </Link>
           <button
             type="button"

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ButtonLink } from "@/components/primitives";
 import { useStudent } from "./invite-panel";
 import { StatusCard } from "./status-card";
-import { send, store, STUDENT_KEY } from "./client";
+import { DONE_KEY, send, store, STUDENT_KEY } from "./client";
 
 const watchHash = (cb: () => void) => {
   window.addEventListener("hashchange", cb);
@@ -22,6 +22,15 @@ export function StudentPage({ token }: { token: string }) {
   const box = useRef<HTMLDivElement>(null);
   const open = asking || wantsOut;
   const ready = Boolean(student);
+
+  // Opened from the email on a new phone or laptop: remember them here too, unless someone else already is.
+  const complete = student?.complete;
+  useEffect(() => {
+    if (complete === undefined) return;
+    const known = store.get("local", STUDENT_KEY);
+    if (!known) store.set("local", STUDENT_KEY, token);
+    if (complete && (!known || known === token)) store.set("local", DONE_KEY, token);
+  }, [complete, token]);
 
   useEffect(() => {
     if (open && ready) box.current?.scrollIntoView({ block: "center" });

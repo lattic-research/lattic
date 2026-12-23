@@ -15,11 +15,28 @@ export const store = {
       if (value === null) s.removeItem(key);
       else s.setItem(key, value);
     } catch {}
+    if (key === STUDENT_KEY || key === DONE_KEY) window.dispatchEvent(new Event("lattic:student"));
   },
 };
 export const STUDENT_KEY = "lattic-student";
+/** Set to the same value as STUDENT_KEY once both steps are finished. */
+export const DONE_KEY = "lattic-done";
 export const REF_KEY = "lattic-ref";
 export const DRAFT_KEY = "lattic-draft";
+
+/** For useSyncExternalStore: the finished student on this device, or "". Follows changes here and in other tabs. */
+export const watchStudent = (cb: () => void) => {
+  window.addEventListener("lattic:student", cb);
+  window.addEventListener("storage", cb);
+  return () => {
+    window.removeEventListener("lattic:student", cb);
+    window.removeEventListener("storage", cb);
+  };
+};
+export const finishedStudent = () => {
+  const token = store.get("local", STUDENT_KEY);
+  return token && /^[\w-]{32}$/.test(token) && token === store.get("local", DONE_KEY) ? token : "";
+};
 
 export type Errors = Record<string, string>;
 export type Reply = { ok: boolean; errors?: Errors; missing?: boolean; token?: string; already?: boolean; emailed?: boolean; student?: StudentStatus; name?: string | null };

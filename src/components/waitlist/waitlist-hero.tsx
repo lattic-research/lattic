@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 import { CountryPicker } from "./country-picker";
 import { useStudent } from "./invite-panel";
 import { PageLink, quietLink, StatusCard } from "./status-card";
-import { DRAFT_KEY, OFFLINE, randomKey, REF_KEY, send, store, STUDENT_KEY, type Errors } from "./client";
+import { DONE_KEY, DRAFT_KEY, OFFLINE, randomKey, REF_KEY, send, store, STUDENT_KEY, type Errors } from "./client";
 
 const EMPTY = {
   name: "", email: "", grade: "", gradeOther: "", consent: false,
@@ -81,6 +81,11 @@ function Hero({ countries, inBrowser }: { countries: Country[]; inBrowser: boole
   // Right after a save, the form stays in place (still "Saving…") until the next screen is ready, so nothing flickers.
   const view = already ? "already" : !token || (fresh && !student) ? "one" : !student ? "loading" : student.complete ? "done" : "two";
   const waiting = busy || Boolean(token && !student) || (finishing && !student?.complete);
+
+  // From now on, the button at the top of every page says "My page".
+  useEffect(() => {
+    if (view === "done" && token) store.set("local", DONE_KEY, token);
+  }, [view, token]);
 
   // Who sent them? An old or broken code is dropped without a word, and the normal page shows.
   useEffect(() => {
