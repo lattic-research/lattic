@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   openGraph: { siteName: "Lattic", type: "website" },
   twitter: { card: "summary_large_image" },
   title: {
-    default: "Lattic | Do your own research, with a mentor",
+    default: "Lattic | Real research, with a mentor",
     template: "%s | Lattic",
   },
   description:

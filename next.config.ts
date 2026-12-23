@@ -3,8 +3,11 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   async redirects() {
-    // The old student form. The mentor application stays at /join?tab=mentor.
-    return [{ source: "/join", missing: [{ type: "query", key: "tab", value: "mentor" }], destination: "/waitlist", permanent: false }];
+    // Old links: both forms used to live at /join. The mentor form is now on the mentors page.
+    return [
+      { source: "/join", has: [{ type: "query", key: "tab", value: "mentor" }], destination: "/mentors#apply", permanent: false },
+      { source: "/join", missing: [{ type: "query", key: "tab", value: "mentor" }], destination: "/waitlist", permanent: false },
+    ];
   },
   async headers() {
     const base = [

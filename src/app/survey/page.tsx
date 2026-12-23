@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ScrollFx } from "@/components/motion/scroll-fx";
 import {
   Container,
@@ -19,14 +20,14 @@ import {
   Calculator,
   ShieldCheck,
 } from "lucide-react";
-import { CHARTS, KEY_NUMBERS } from "@/lib/content";
+import { CHARTS, KEY_NUMBERS, SURVEY_LIMITS } from "@/lib/content";
 
 const METHOD = [
   {
     icon: ClipboardList,
     tone: "#FFB088",
     title: "We asked",
-    text: "An anonymous online form for students in Grades 9 to 12. No names, no right answers.",
+    text: "An anonymous online form for students in Grades 9 to 12. No names and no wrong answers.",
   },
   {
     icon: BookOpenText,
@@ -51,7 +52,8 @@ const METHOD = [
 export const metadata: Metadata = {
   title: "Survey",
   description:
-    "What high school students in India told us about starting research, and how Lattic responds.",
+    "What the high school students we surveyed told us about starting research, and how Lattic responds.",
+  alternates: { canonical: "/survey" },
 };
 
 function Response({ children }: { children: React.ReactNode }) {
@@ -74,24 +76,27 @@ export default function SurveyPage() {
               <p className="text-apricot">
                 Anonymous survey, August to September 2026
               </p>
-              <h1 className="font-display mt-3 max-w-[16ch] text-[clamp(2.6rem,5.5vw,4.6rem)] leading-[1.02] font-normal">
-                What high school students told us.
+              <h1 className="font-display mt-3 max-w-[17ch] text-[clamp(2.5rem,5.2vw,4.4rem)] leading-[1.02] font-normal">
+                What the students we surveyed told us.
               </h1>
               <p className="mt-6 max-w-[60ch] text-[1.15rem] text-[#cfd0d4]">
                 Before designing Lattic, we asked students in Grades 9 to 12
-                where they get stuck with research. Every part of the program
-                answers something they said.
+                where they get stuck with research. It was a small survey, and{" "}
+                <a href="#limits" className="text-apricot underline decoration-apricot/40 underline-offset-4 hover:decoration-apricot">
+                  here&apos;s what it can&apos;t tell you
+                </a>
+                .
               </p>
             </div>
             <SurveyField />
           </div>
-          <ul className="mt-12 grid gap-px overflow-hidden rounded-[20px] border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="mt-12 grid gap-px overflow-hidden rounded-[20px] border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
             {KEY_NUMBERS.map((k) => (
               <li key={k.value} className="bg-surface p-6">
                 <p className="font-display text-[2.6rem] leading-none font-medium text-apricot">
                   {k.value}
                 </p>
-                <p className="mt-3 text-soft">{k.text}</p>
+                <p className="mt-3 text-soft">of students we surveyed {k.text}</p>
               </li>
             ))}
           </ul>
@@ -99,9 +104,9 @@ export default function SurveyPage() {
       </header>
 
       <Section id="explore">
-        <H2>Each dot is one student.</H2>
+        <H2>Picture them as 100 students.</H2>
         <Lede>
-          Pick a question to see how the students we surveyed answered.
+          Each dot is about 1% of the students we surveyed. Pick a question to see how they answered.
         </Lede>
         <SurveyLattice />
       </Section>
@@ -122,9 +127,9 @@ export default function SurveyPage() {
       <Section id="gap">
         <H2>Over half have never started a research project.</H2>
         <Lede>
-          A third have done or are doing a project. Another third seriously
-          considered it and stopped at the starting line, and more than 1 in 5
-          said it never occurred to them that school students could do research.
+          Of the students we surveyed, 35% have done or are doing a project.
+          Another 33% considered it and never started, and 22% said it never
+          occurred to them that school students could do research.
         </Lede>
         <p className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-[0.92rem] text-mute">
           <span className="inline-flex items-center gap-2">
@@ -157,11 +162,11 @@ export default function SurveyPage() {
       </Section>
 
       <Section id="mentors">
-        <H2>Four in five get stuck before a mentor can say yes.</H2>
+        <H2>They aren&apos;t being turned down. They never ask.</H2>
         <Lede>
-          The problem usually isn&apos;t mentors ignoring students. It&apos;s
-          not knowing who to write to, or what to ask. Even among students who
-          had contacted a mentor, 41% still didn&apos;t know what to ask.
+          80% of students we surveyed don&apos;t know who to contact or what to
+          ask. Only 13% said a mentor never replied. Even among those who had
+          contacted a mentor, 41% still didn&apos;t know what to ask.
         </Lede>
         <div className="mt-10 grid gap-5 lg:grid-cols-2">
           <BarChart
@@ -181,17 +186,17 @@ export default function SurveyPage() {
           </div>
         </div>
         <Response>
-          you&apos;re placed in a small pod with a mentor matched to your field
-          where possible, and in week 3 they sign off on your question.
+          you don&apos;t have to find a mentor yourself. You join a small pod
+          that already has one, and in week 3 they sign off on your question.
         </Response>
       </Section>
 
       <Section id="school">
-        <H2>Labs exist. Research teaching and lab projects are rare.</H2>
+        <H2>Schools have labs. They rarely teach research.</H2>
         <Lede>
-          87% have no regular research teaching in their curriculum. 60% report
-          a working school lab, yet only 12% of projects by students who did
-          research used one. Having a school library made no difference to
+          87% of students we surveyed have no regular research teaching at
+          school. 60% have a working school lab, yet only 12% of those who had
+          done research used one. Having a school library made no difference to
           feeling short of good resources (52% with a library, 53% without).
         </Lede>
         <div className="mt-10 grid gap-5 lg:grid-cols-2">
@@ -212,11 +217,11 @@ export default function SurveyPage() {
       </Section>
 
       <Section id="wants">
-        <H2>Seven in ten want hands-on tasks with feedback.</H2>
+        <H2>They want to learn by doing.</H2>
         <Lede>
-          82% prefer to learn while doing a project, or a mix of doing and
-          learning first. A step-by-step start guide was the most wanted
-          feature: 71% gave it 5 out of 5.
+          70% of students we surveyed learn best with hands-on tasks and
+          feedback. The feature they wanted most was a step-by-step start guide:
+          71% gave it 5 out of 5.
         </Lede>
         <div className="mt-10 grid gap-5 lg:grid-cols-2">
           <BarChart
@@ -242,9 +247,30 @@ export default function SurveyPage() {
           />
         </div>
         <Response>
-          every session has a hands-on activity, from games to critiques, and
-          your mentor gives written feedback on your work.
+          every session has a hands-on activity, and your mentor gives written
+          feedback on your work. And since you asked for a start guide,{" "}
+          <Link href="/guide" className="text-paper underline decoration-mint/60 underline-offset-4 hover:decoration-mint">
+            we wrote one
+          </Link>
+          .
         </Response>
+      </Section>
+
+      <Section id="limits">
+        <div className="grid gap-10 md:grid-cols-[1fr_1.6fr] md:gap-16">
+          <div>
+            <H2>What this survey can&apos;t tell you.</H2>
+            <p data-up className="mt-4 max-w-[36ch] text-mute">Good research says where it&apos;s weak. Here&apos;s where ours is.</p>
+          </div>
+          <dl className="divide-y divide-line border-y border-line">
+            {SURVEY_LIMITS.map(([t, d]) => (
+              <div key={t} className="grid gap-1 py-5 sm:grid-cols-[13rem_1fr] sm:gap-6">
+                <dt className="font-medium text-paper">{t}</dt>
+                <dd className="text-soft">{d}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </Section>
 
       <Section id="method">

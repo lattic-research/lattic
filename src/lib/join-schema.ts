@@ -21,5 +21,5 @@ export const mentorSchema = z.object({
     .optional()
     .or(z.literal("")),
   why: z.string({ error: "Tell us a little more: at least a sentence or two." }).trim().min(20, "Tell us a little more: at least a sentence or two.").max(2000),
-  commit: z.literal(true, { message: "Tick this box to confirm you can give 1 to 1.5 hours a week." }),
+  commit: z.literal(true, { message: "Tick this box to confirm you can give about 1 to 1.5 hours a week." }),
 });

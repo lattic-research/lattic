@@ -10,11 +10,24 @@ import ExpandableCardDemo from "@/components/expandable-card-demo-standard";
 import { DashedRing, DeskIcon, QuestionScribble, ReplyIcon } from "@/components/doodles";
 import { WaitlistCta } from "@/components/waitlist-cta";
 import { LogoMark } from "@/components/logo";
-import { DIFFERENT, FAMILIAR, OUTPUTS } from "@/lib/content";
+import { siteUrl } from "@/lib/server/email";
+import { DIFFERENT, FAMILIAR, FAQS, OUTPUTS, PROBLEM_NUMBERS } from "@/lib/content";
 
 export default function Home() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@graph": [
+              { "@type": "Organization", name: "Lattic", url: siteUrl(), email: "research.lattic@gmail.com" },
+              { "@type": "FAQPage", mainEntity: FAQS.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a.join(" ") } })) },
+            ],
+          }).replace(/</g, "\\u003c"),
+        }}
+      />
       <Intro />
 
       {/* Hero */}
@@ -24,13 +37,13 @@ export default function Home() {
           <div data-parallax="-70" data-parallax-start="top">
             <h1
               data-hero-title
-              className="font-display max-w-[14ch] text-[clamp(2.7rem,6vw,5.2rem)] leading-none font-normal tracking-[-0.015em]"
+              className="font-display max-w-[11ch] text-[clamp(3rem,6.6vw,5.8rem)] leading-none font-normal tracking-[-0.015em]"
             >
-              Turn the question in your head into real research.
+              Real research, with a mentor.
             </h1>
             <p data-hero-reveal className="mt-6 mb-8 max-w-[38ch] text-[1.18rem] text-[#cfd0d4]">
-              Pick a question you actually care about, collect real data, and show what you found at Demo Day. A mentor
-              helps you the whole way. No lab needed.
+              Turn the question in your head into a project of your own. In 8 weeks you pick it, collect real data and
+              show what you found at Demo Day. No lab needed.
             </p>
             <div data-hero-reveal className="flex flex-wrap gap-3">
               <ButtonLink href="/waitlist">Join the waitlist</ButtonLink>
@@ -77,9 +90,16 @@ export default function Home() {
             </li>
           ))}
         </ul>
-        <p data-up className="mt-8 max-w-[56ch] text-soft">
-          Four in five students we asked said something like this. They weren&apos;t short on ideas. They just didn&apos;t
-          know who to ask, or what to say.{" "}
+        <ul data-stagger className="mt-12 grid gap-8 border-t border-line pt-10 md:grid-cols-3 md:gap-10">
+          {PROBLEM_NUMBERS.map((k) => (
+            <li key={k.value}>
+              <p data-count className="font-display text-[clamp(3rem,5vw,4.2rem)] leading-none font-medium text-apricot">{k.value}</p>
+              <p className="mt-3 max-w-[30ch] text-soft">of students we surveyed {k.text}.</p>
+            </li>
+          ))}
+        </ul>
+        <p data-up className="mt-10 max-w-[56ch] text-soft">
+          Most students aren&apos;t being turned down by mentors. They never start.{" "}
           <Link href="/survey" className="text-apricot underline decoration-apricot/40 underline-offset-4 hover:decoration-apricot">
             See what the survey told us
           </Link>
@@ -102,7 +122,7 @@ export default function Home() {
           ))}
         </ul>
         <div data-up className="mt-4 rounded-[20px] border border-line bg-surface p-7">
-          <p className="font-medium text-sand">Every week ends with</p>
+          <p className="font-medium text-sand">Every session ends with</p>
           <h3 className="font-display mt-2 text-[1.5rem] leading-tight font-medium">A Paper of the Week.</h3>
           <p className="mt-2 text-soft">A short look at a study that sounds silly but is completely real.</p>
         </div>
@@ -110,8 +130,8 @@ export default function Home() {
           <p className="shrink-0 font-medium text-paper">You finish with:</p>
           <ul className="flex flex-wrap gap-2">
             {OUTPUTS.map((o) => (
-              <li key={o.title} className="rounded-full border border-line bg-surface px-4 py-2 text-[0.95rem] text-soft">
-                {o.title}
+              <li key={o} className="rounded-full border border-line bg-surface px-4 py-2 text-[0.95rem] text-soft">
+                {o}
               </li>
             ))}
           </ul>
@@ -127,10 +147,10 @@ export default function Home() {
           </div>
           <div>
             <p className="font-medium text-apricot">Why Lattic exists</p>
-            <H2 className="mt-3 max-w-[22ch]">Started by a student who figured it out the hard way.</H2>
+            <H2 className="mt-3 max-w-[22ch]">Started by a student, for the ones who never got started.</H2>
             <Lede className="max-w-[54ch]">
-              Lattic was started by a high school student who has already published a research paper. It&apos;s the help
-              they wish they&apos;d had at the start.
+              Naman Pareek is in Class 11. He saw how many students want to do research and never begin, so he started
+              Lattic.
             </Lede>
             <ButtonLink href="/founder" variant="quiet" className="mt-7">
               Meet the founder
@@ -144,11 +164,11 @@ export default function Home() {
         <div className="grid items-end gap-8 md:grid-cols-[1.3fr_1fr] md:gap-16">
           <div>
             <p className="font-medium text-sand">For undergrad and master&apos;s students</p>
-            <H2 className="mt-3 max-w-[20ch]">1 to 1.5 hours a week. One small pod.</H2>
-            <Lede>Give written feedback, sign off your pod&apos;s questions, then teach a few sessions. We give you a session kit for every lesson.</Lede>
+            <H2 className="mt-3 max-w-[20ch]">Got about an hour a week? Mentor a pod.</H2>
+            <Lede>It takes about 1 to 1.5 hours a week. You give your pod written feedback, sign off their questions and teach one session you choose, with a ready-made kit.</Lede>
           </div>
           <div className="flex flex-wrap gap-3 md:justify-end">
-            <ButtonLink href="/join?tab=mentor">Apply to mentor</ButtonLink>
+            <ButtonLink href="/mentors#apply">Apply to mentor</ButtonLink>
             <ButtonLink href="/mentors" variant="quiet">
               What it involves
             </ButtonLink>

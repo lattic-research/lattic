@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { suggestEmail, type StudentStatus } from "@/lib/waitlist";
 import { control, ErrorText, invalid } from "@/components/form-fields";
+import { LINKS } from "@/components/social";
 import { InvitePanel } from "./invite-panel";
 import { copyText, send } from "./client";
 
@@ -78,6 +79,16 @@ export function StatusCard({ student, token, title, headingRef, children }: { st
           <strong className="font-semibold text-paper">Watch your inbox in January.</strong>{" "}
           {student.grade === "12" ? "You'll have finished school by April, so we'll email you about other ways to join." : "Your early application link comes by email."}
         </p>
+        <p className="text-soft">
+          <strong className="font-semibold text-paper">Don&apos;t want to wait?</strong>{" "}
+          <Link className={quietLink} href="/guide">Start with our free step-by-step guide</Link>
+        </p>
+        {LINKS.whatsapp && (
+          <p className="text-soft">
+            <strong className="font-semibold text-paper">Stay in the loop.</strong>{" "}
+            <a className={quietLink} href={LINKS.whatsapp} target="_blank" rel="noopener noreferrer">Join us on WhatsApp</a>
+          </p>
+        )}
         <EmailLine student={student} token={token} />
         {children}
       </div>

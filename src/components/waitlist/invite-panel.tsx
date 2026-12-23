@@ -99,7 +99,7 @@ function WhatsAppIcon() {
 export function InvitePanel({ student, className }: { student: StudentStatus; className?: string }) {
   const [copied, setCopied] = useState<"idle" | "done" | "manual">("idle");
   const link = `${window.location.origin}/r/${student.code}`;
-  const message = `I just joined Lattic's waitlist. You do your own research project with a mentor, and the first batch is free. Join with my link: ${link}`;
+  const message = `I just joined Lattic's waitlist. You do a real research project with a mentor, and the first batch is free. Join with my link: ${link}`;
   const full = student.friends >= FRIENDS_FOR_PRIORITY;
 
   const copy = async () => {

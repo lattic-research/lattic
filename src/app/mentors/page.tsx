@@ -1,20 +1,16 @@
 import type { Metadata } from "next";
 import { ScrollFx } from "@/components/motion/scroll-fx";
 import { Container, Section, H2, Lede, ButtonLink, Dot } from "@/components/primitives";
-import { MENTOR_DOES, MENTOR_GETS } from "@/lib/content";
+import { MENTOR_GETS, MENTOR_JOBS } from "@/lib/content";
+import { MentorForm } from "@/components/mentor-form";
 import { MentorOrbit } from "@/components/mentor-orbit";
 import { HeroLight } from "@/components/hero-light";
 
 export const metadata: Metadata = {
   title: "Mentors",
-  description: "Undergrad and master's students mentor a small pod of high school students for 1 to 1.5 hours a week.",
+  description: "Undergrad and master's students: mentor a small pod of high school students for about 1 to 1.5 hours a week. Session kits included.",
+  alternates: { canonical: "/mentors" },
 };
-
-const WEEK_FOR_MENTOR = [
-  ["Weeks 1 to 3: give feedback", "You read your pod's work and give written feedback."],
-  ["Week 3: sign off", "Approve each student's question and hypothesis, so nobody starts a project they can't finish."],
-  ["Weeks 4 to 8: teach", "Run the sessions with a ready-made session kit, give feedback, then score the talks at Demo Day."],
-];
 
 export default function MentorsPage() {
   return (
@@ -23,40 +19,37 @@ export default function MentorsPage() {
         <HeroLight intensity={0.85} />
         <Container className="relative grid items-center gap-12 md:grid-cols-[1.2fr_1fr]">
           <div>
-            <p className="text-sand">Mentor network</p>
+            <p className="text-sand">For undergrad and master&apos;s students</p>
             <h1 className="font-display mt-3 max-w-[15ch] text-[clamp(2.6rem,5.5vw,4.6rem)] leading-[1.02] font-normal">
-              Mentors who read your work, not just your email.
+              Be the person who writes back.
             </h1>
-            <p className="mt-6 max-w-[52ch] text-[1.15rem] text-[#cfd0d4]">
-              Lattic teaches every student the research basics, then pairs small pods with undergrad and master&apos;s
-              mentors as mentor fields are confirmed.
+            <p className="mt-6 max-w-[48ch] text-[1.15rem] text-[#cfd0d4]">
+              Most high school students never start research because they don&apos;t know who to ask. Mentor one small pod for
+              8 weeks, about 1 to 1.5 hours a week, starting April 2027.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <ButtonLink href="/join?tab=mentor">Apply as a mentor</ButtonLink>
+              <ButtonLink href="#apply">Apply to mentor</ButtonLink>
+              <ButtonLink href="#role" variant="quiet">What you&apos;d do</ButtonLink>
             </div>
           </div>
           <MentorOrbit />
         </Container>
       </header>
 
-      <Section>
-        <div className="grid gap-10 md:grid-cols-2 md:gap-16">
-          <div>
-            <H2>What mentors do.</H2>
-            <Lede>{MENTOR_DOES}</Lede>
-          </div>
-          <ol className="grid gap-4">
-            {WEEK_FOR_MENTOR.map(([title, text], i) => (
-              <li key={title} className="grid grid-cols-[40px_1fr] gap-4 rounded-[16px] border border-line bg-surface p-5">
-                <span className="grid size-9 place-items-center rounded-full bg-sand text-[0.9rem] font-semibold text-ink">{i + 1}</span>
-                <div>
-                  <p className="font-semibold">{title}</p>
-                  <p className="mt-1 text-soft">{text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
+      <Section id="role">
+        <H2>What mentors do.</H2>
+        <Lede>We run a mentor orientation before the cohort starts, so you won&apos;t be figuring it out alone.</Lede>
+        <ol data-stagger className="mt-10 grid gap-4 sm:grid-cols-2">
+          {MENTOR_JOBS.map(([title, text], i) => (
+            <li key={title} className="grid grid-cols-[40px_1fr] gap-4 rounded-[20px] border border-line bg-surface p-6">
+              <span className="grid size-9 place-items-center rounded-full bg-sand text-[0.9rem] font-semibold text-ink">{i + 1}</span>
+              <div>
+                <h3 className="font-display text-[1.35rem] leading-tight font-medium">{title}</h3>
+                <p className="mt-2 text-soft">{text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
       </Section>
 
       <Section>
@@ -74,23 +67,20 @@ export default function MentorsPage() {
       </Section>
 
       <Section id="mentor-list">
-        <H2>Mentors for Lattic</H2>
-        <p data-up className="mt-4 text-[1.15rem] text-mute">Mentors displaying soon</p>
+        <div className="rounded-[20px] border border-dashed border-line px-6 py-10 text-center md:py-14">
+          <h2 className="font-display text-[clamp(1.6rem,3vw,2.2rem)] leading-tight font-medium">Our first mentors will appear here.</h2>
+          <p className="mx-auto mt-3 max-w-[46ch] text-mute">We&apos;ll add each person, and what they study, once they&apos;re confirmed.</p>
+        </div>
       </Section>
 
-      <Section>
-        <div className="rounded-[24px] border border-line bg-surface p-7 md:p-12">
-          <p className="text-mint">First mentors announced soon</p>
-          <h2 className="font-display mt-3 max-w-[22ch] text-[clamp(1.8rem,3.4vw,2.6rem)] leading-[1.1] font-medium">
-            We&apos;re onboarding our first undergrad and master&apos;s mentors for April 2027.
-          </h2>
-          <p className="mt-4 max-w-[58ch] text-mute">
-            Specific research fields will be confirmed as mentors join. The commitment is 1 to 1.5 hours a week for the
-            8-week cohort, and if the pilot goes well, there&apos;s a paid mentor spot in the next one.
-          </p>
-          <ButtonLink href="/join?tab=mentor" className="mt-8">
-            Apply as a mentor
-          </ButtonLink>
+      <Section id="apply">
+        <div className="grid items-start gap-10 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
+          <div className="md:sticky md:top-28">
+            <H2>Apply to mentor.</H2>
+            <p className="mt-4 max-w-[40ch] text-soft">Tell us what you study and why you&apos;d like to mentor.</p>
+            <p className="mt-4 max-w-[40ch] text-[0.95rem] text-mute">The weekly time is our best estimate, and we&apos;re still confirming it.</p>
+          </div>
+          <MentorForm />
         </div>
       </Section>
       <ScrollFx />

@@ -261,7 +261,7 @@ export function WeekFlaps() {
             Eight weeks, from a problem to Demo Day.
           </h2>
           <p className="mt-4 max-w-[60ch] text-[1.05rem] leading-relaxed text-mute sm:text-[1.1rem] deal:mx-auto">
-            Each week: a short lesson with the whole cohort, then time with your pod on your own project.
+            Each week: a live session with the whole cohort, then time with your pod and a mentor on your own project.
           </p>
         </div>
 

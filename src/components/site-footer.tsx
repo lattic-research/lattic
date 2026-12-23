@@ -6,7 +6,7 @@ import { SocialLinks } from "./social";
 export function SiteFooter() {
   return (
     <footer className="border-t border-line py-12 text-[0.92rem] text-mute">
-      <Container className="grid gap-10 md:grid-cols-[1.5fr_1fr_1fr]">
+      <Container className="grid gap-10 md:grid-cols-[1.3fr_1.3fr_1fr]">
         <div>
           <p className="flex items-center gap-3">
             <span className="sr-only">Lattic</span>
@@ -14,14 +14,15 @@ export function SiteFooter() {
             <LogoWordmark className="w-[96px]" stroke={1.2} />
           </p>
           <p className="mt-4 max-w-[40ch] leading-relaxed">
-            A student-run research community for Grades 9 to 12. One page a week, and a mentor who writes back.
+            A student-run research community for Grades 9 to 12. Eight weeks, small pods and mentors.
           </p>
         </div>
         <nav aria-label="Footer">
-          <ul className="space-y-2.5">
+          <ul className="grid grid-cols-2 gap-x-6 [&_a]:inline-block [&_a]:py-1.5">
             <li><Link className="hover:text-paper" href="/#program">How the program works</Link></li>
             <li><Link className="hover:text-paper" href="/founder">Meet the founder</Link></li>
             <li><Link className="hover:text-paper" href="/survey">Survey findings</Link></li>
+            <li><Link className="hover:text-paper" href="/guide">Free start guide</Link></li>
             <li><Link className="hover:text-paper" href="/mentors">For mentors</Link></li>
             <li><Link className="hover:text-paper" href="/privacy">Privacy Policy</Link></li>
             <li><Link className="hover:text-paper" href="/terms">Terms</Link></li>

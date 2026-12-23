@@ -6,8 +6,8 @@ import { LATTICE_VIEWS } from "@/lib/content";
 import { Dot, toneColor } from "./primitives";
 import { cn } from "@/lib/utils";
 
-const COLS = 17;
-const ROWS = 11; // one dot per respondent
+const COLS = 10;
+const ROWS = 10; // about one dot for every 1% of the students surveyed
 
 export function SurveyLattice() {
   const [active, setActive] = useState(0);
@@ -33,11 +33,9 @@ export function SurveyLattice() {
     { scope: svgRef },
   );
 
-  const total = view.groups.reduce((sum, g) => sum + g.n, 0);
-  const pct = (n: number) => `${Math.round((n / total) * 100)}%`;
   const fills: string[] = [];
   view.groups.forEach((g) => {
-    for (let i = 0; i < g.n; i++) fills.push(toneColor[g.tone]);
+    for (let i = 0; i < g.dots; i++) fills.push(toneColor[g.tone]);
   });
 
   return (
@@ -68,16 +66,16 @@ export function SurveyLattice() {
         aria-labelledby={`lat-tab-${view.id}`}
         className="mt-8 grid items-center gap-10 rounded-[20px] border border-line bg-surface p-6 md:grid-cols-[1.15fr_1fr] md:gap-14 md:p-10"
       >
-        <svg ref={svgRef} viewBox="0 0 560 360" className="block h-auto w-full overflow-visible" role="img" aria-label={view.groups.map((g) => `${pct(g.n)} ${g.label}`).join(", ")}>
+        <svg ref={svgRef} viewBox="0 0 366 350" className="mx-auto block h-auto w-full max-w-[430px] overflow-visible" role="img" aria-label={view.groups.map((g) => `${g.pct}% ${g.label}`).join(", ")}>
           {Array.from({ length: COLS * ROWS }, (_, k) => {
             const r = Math.floor(k / COLS);
             const c = k % COLS;
             return (
               <circle
                 key={k}
-                cx={22 + c * 31 + (r % 2 ? 15.5 : 0)}
-                cy={22 + r * 31}
-                r={10}
+                cx={22 + c * 34 + (r % 2 ? 17 : 0)}
+                cy={22 + r * 34}
+                r={11}
                 fill={fills[k]}
                 style={{ transition: "fill .5s ease", transitionDelay: `${k * 2}ms` }}
               />
@@ -91,7 +89,7 @@ export function SurveyLattice() {
             {view.groups.map((g) => (
               <li key={g.label} className="grid grid-cols-[12px_4ch_1fr] items-center gap-3">
                 <Dot tone={g.tone} className="size-3" />
-                <b className="font-semibold text-paper">{pct(g.n)}</b>
+                <b className="font-semibold text-paper">{g.pct}%</b>
                 <span>{g.label}</span>
               </li>
             ))}

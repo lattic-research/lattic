@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { DOT_R, LOGO_DOTS, MARK_BOX } from "@/lib/logo";
 
-export const alt = "Lattic. Do your own research, with a mentor.";
+export const alt = "Lattic. Real research, with a mentor.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 

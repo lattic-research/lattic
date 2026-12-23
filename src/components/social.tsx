@@ -1,9 +1,15 @@
 import { cn } from "@/lib/utils";
 
+/**
+ * An empty link hides its button. Lattic's own accounts aren't confirmed yet, so both are empty. The addresses used
+ * before were https://www.instagram.com/research.lattic/ and https://www.linkedin.com/company/lattic/
+ */
 export const LINKS = {
   naman: "https://www.linkedin.com/in/naman-pareek-894252331/",
-  instagram: "https://www.instagram.com/research.lattic/",
-  linkedin: "https://www.linkedin.com/company/lattic/posts/",
+  instagram: "",
+  linkedin: "",
+  /** WhatsApp link for people on the waitlist. Set NEXT_PUBLIC_WHATSAPP_URL in Vercel and the button appears. */
+  whatsapp: /^https:\/\/\S+$/.test(process.env.NEXT_PUBLIC_WHATSAPP_URL ?? "") ? process.env.NEXT_PUBLIC_WHATSAPP_URL! : "",
 };
 
 export function LinkedInIcon({ className }: { className?: string }) {
@@ -24,21 +30,22 @@ export function InstagramIcon({ className }: { className?: string }) {
   );
 }
 
-/** Lattic's own accounts, as round icon links. */
+/** Lattic's own accounts, as round icon links. Shows only the ones that have an address. */
 export function SocialLinks({ className }: { className?: string }) {
-  const item = "grid size-10 place-items-center rounded-full border border-line text-soft transition-colors hover:border-mute hover:text-paper";
+  const item = "grid size-11 place-items-center rounded-full border border-line text-soft transition-colors hover:border-mute hover:text-paper";
+  if (!LINKS.instagram && !LINKS.linkedin) return null;
   return (
     <ul className={cn("flex gap-2.5", className)}>
-      <li>
+      {LINKS.instagram && <li>
         <a className={item} href={LINKS.instagram} target="_blank" rel="noopener noreferrer" aria-label="Lattic on Instagram">
           <InstagramIcon />
         </a>
-      </li>
-      <li>
+      </li>}
+      {LINKS.linkedin && <li>
         <a className={item} href={LINKS.linkedin} target="_blank" rel="noopener noreferrer" aria-label="Lattic on LinkedIn">
           <LinkedInIcon />
         </a>
-      </li>
+      </li>}
     </ul>
   );
 }

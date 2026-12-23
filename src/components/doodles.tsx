@@ -3,6 +3,7 @@
  * nothing and stop under prefers-reduced-motion. Colours: apricot = student, sand = mentor, mint = progress.
  */
 import type { ReactNode } from "react";
+import type { FaqArtKind } from "@/lib/content";
 import { cn } from "@/lib/utils";
 
 const A = "#FFB088";
@@ -65,7 +66,7 @@ export function ReplyIcon({ className }: Props) {
   );
 }
 
-/** A clock whose hand sweeps 40 minutes. */
+/** A clock with a sweeping hand. */
 export function ClockIcon({ className }: Props) {
   return (
     <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
@@ -144,8 +145,6 @@ export function DashedRing({ className }: Props) {
 
 /* ---------------- FAQ artwork: one animated scene per question, drawn to fill any box ---------------- */
 
-export type FaqArtKind = "who" | "lab" | "time" | "mentors" | "free" | "independent" | "parents";
-
 export function FaqArt({ kind, className }: { kind: FaqArtKind; className?: string }) {
   return (
     <div className={cn("relative overflow-hidden bg-[radial-gradient(circle_at_30%_20%,#272320,#15171c_70%)]", className)}>
@@ -183,7 +182,46 @@ const ART: Record<FaqArtKind, ReactNode> = {
       </g>
     </g>
   ),
-  // A clock face filling to 40 minutes.
+  // Eight steps, climbing. The last one is Demo Day.
+  week: (
+    <g>
+      {Array.from({ length: 8 }, (_, i) => (
+        <rect key={i} x={38 + i * 16} y={138 - i * 9} width="11" height={14 + i * 9} rx="3" fill={i === 7 ? A : P} opacity={i === 7 ? 1 : 0.2 + i * 0.07} />
+      ))}
+      <circle cx="155.5" cy="58" r="6" fill={M} className="dd-float" />
+    </g>
+  ),
+  // Rows of seats; a few are taken.
+  seats: (
+    <g>
+      {Array.from({ length: 12 }, (_, i) => {
+        const x = 50 + (i % 4) * 28;
+        const y = 58 + Math.floor(i / 4) * 32;
+        const taken = [1, 6, 8].includes(i);
+        return <path key={i} d={`M${x} ${y}v10a6 6 0 006 6h4a6 6 0 006-6v-10`} fill="none" stroke={taken ? A : P} strokeOpacity={taken ? 1 : 0.35} strokeWidth="5" strokeLinecap="round" />;
+      })}
+    </g>
+  ),
+  // A calendar with one day ringed.
+  when: (
+    <g>
+      <rect x="50" y="56" width="100" height="92" rx="10" fill="none" stroke={P} strokeOpacity=".45" strokeWidth="5" />
+      <path d="M50 82h100M76 46v18M124 46v18" stroke={P} strokeOpacity=".45" strokeWidth="5" strokeLinecap="round" />
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <circle key={i} cx={74 + (i % 3) * 26} cy={102 + Math.floor(i / 3) * 24} r="4.5" fill={P} opacity=".35" />
+      ))}
+      <circle className="dd-pulse" cx="126" cy="126" r="11" fill={A} style={{ transformOrigin: "126px 126px" }} />
+    </g>
+  ),
+  // A finished page with a chart on it.
+  finish: (
+    <g>
+      <rect x="62" y="42" width="76" height="116" rx="8" fill="none" stroke={P} strokeOpacity=".5" strokeWidth="5" />
+      <path d="M76 62h48M76 76h34" stroke={A} strokeWidth="5" strokeLinecap="round" />
+      <path d="M80 140v-16M96 140v-32M112 140v-24" stroke={M} strokeWidth="9" strokeLinecap="round" />
+    </g>
+  ),
+  // A clock hand sweeping round.
   time: (
     <g>
       <circle cx="100" cy="100" r="58" fill="none" stroke={P} strokeOpacity=".25" strokeWidth="6" />

@@ -301,7 +301,7 @@ function Hero({ countries, inBrowser }: { countries: Country[]; inBrowser: boole
               <h2 data-rise id="step-title" ref={heading} tabIndex={-1} className="font-display text-[1.9rem] leading-tight font-medium break-words outline-none">
                 {fresh ? `Saved, ${student.name}. One last step.` : `Welcome back, ${student.name}. One last step.`}
               </h2>
-              <p data-rise className="mt-1.5 mb-6 text-mute">You&apos;re on the list. This helps us match you with the right mentor.</p>
+              <p data-rise className="mt-1.5 mb-6 text-mute">You&apos;re on the list. This helps us get to know you.</p>
               <FormAlert>{errors.form}</FormAlert>
               <div data-rise>
                 <Row>
@@ -416,7 +416,7 @@ function Outcomes() {
     <>
       <p className="font-medium text-paper">What you finish with</p>
       <ul className="mt-3 flex flex-wrap gap-2">
-        {["Your own question", "Real data", "A written draft", "A 5-minute talk"].map((o) => (
+        {["A locked question", "A real dataset", "Figures", "A written draft", "A 5-minute talk"].map((o) => (
           <li key={o} className="rounded-full border border-line bg-surface px-3.5 py-2 text-[0.92rem] leading-none text-soft">{o}</li>
         ))}
       </ul>

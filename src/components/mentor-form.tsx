@@ -49,7 +49,7 @@ export function MentorForm() {
         <div role="status" className="py-4">
           <CircleCheck className="text-mint" size={36} strokeWidth={1.8} aria-hidden="true" />
           <h2 className="font-display mt-4 text-[2rem] leading-tight font-medium">Application received.</h2>
-          <p className="mt-3 max-w-[48ch] text-soft">Thanks for offering your time. We&apos;ll reply to {done} before the April 2027 cohort.</p>
+          <p className="mt-3 max-w-[48ch] text-soft">Thanks for offering your time. A real person will read it, and we&apos;ll write to {done}.</p>
         </div>
       ) : (
         <form ref={form} noValidate onSubmit={submit}>
@@ -81,7 +81,7 @@ export function MentorForm() {
           <div className="mb-4">
             <label className="flex items-start gap-3 text-[0.95rem] text-soft">
               <input id="commit" type="checkbox" checked={d.commit} onChange={(e) => set("commit", e.target.checked)} className="mt-1 size-[19px] shrink-0 accent-apricot" {...invalid(errors.commit, "commit")} />
-              I can give 1 to 1.5 hours a week during the 8-week cohort.
+              I can give about 1 to 1.5 hours a week for the 8-week cohort.
             </label>
             <div className="mt-1 ml-[31px]"><ErrorText id="commit">{errors.commit}</ErrorText></div>
           </div>
