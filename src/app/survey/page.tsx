@@ -90,13 +90,14 @@ export default function SurveyPage() {
             </div>
             <SurveyField />
           </div>
-          <ul className="mt-12 grid gap-px overflow-hidden rounded-[20px] border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+          <p className="mt-12 font-medium text-paper">Of the students we surveyed:</p>
+          <ul className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-[20px] border border-line bg-line lg:grid-cols-3">
             {KEY_NUMBERS.map((k) => (
-              <li key={k.value} className="bg-surface p-6">
+              <li key={k.value} className="bg-surface p-4 sm:p-6">
                 <p className="font-display text-[2.6rem] leading-none font-medium text-apricot">
                   {k.value}
                 </p>
-                <p className="mt-3 text-soft">of students we surveyed {k.text}</p>
+                <p className="mt-2.5 text-[0.95rem] leading-snug text-soft sm:mt-3 sm:text-base sm:leading-relaxed">{k.text}</p>
               </li>
             ))}
           </ul>
@@ -140,7 +141,7 @@ export default function SurveyPage() {
             What Lattic is built around
           </span>
           <span className="inline-flex items-center gap-2">
-            <i aria-hidden="true" className="h-2.5 w-6 rounded-full bg-sand" />
+            <i aria-hidden="true" className="h-2.5 w-6 rounded-full bg-[#77756f]" />
             Other answers
           </span>
         </p>
@@ -162,7 +163,7 @@ export default function SurveyPage() {
       </Section>
 
       <Section id="mentors">
-        <H2>They aren&apos;t being turned down. They never ask.</H2>
+        <H2>The first message is the hard part.</H2>
         <Lede>
           80% of students we surveyed don&apos;t know who to contact or what to
           ask. Only 13% said a mentor never replied. Even among those who had
@@ -192,7 +193,7 @@ export default function SurveyPage() {
       </Section>
 
       <Section id="school">
-        <H2>Schools have labs. They rarely teach research.</H2>
+        <H2>Plenty of labs. Not much research teaching.</H2>
         <Lede>
           87% of students we surveyed have no regular research teaching at
           school. 60% have a working school lab, yet only 12% of those who had

@@ -10,7 +10,7 @@
 export const KEY_NUMBERS = [
   { value: "80%", text: "do not know who to contact or what to ask when they want a research mentor" },
   { value: "65%", text: "are not doing, and have not done, a research project" },
-  { value: "55%", text: "have never started one" },
+  { value: "55%", text: "have never started a research project" },
   { value: "57%", text: "say academic pressure holds them back" },
   { value: "70%", text: "learn best with hands-on tasks and feedback" },
   { value: "13%", text: "said a mentor never replied" },
@@ -131,7 +131,7 @@ export const BARRIERS = [
     stat: "80%",
     statText: "of students we surveyed don't know who to contact or what to ask",
     detail:
-      "Only 13% said a mentor never replied. Most never get that far. Even among those who had contacted a mentor, 41% still didn't know what to ask.",
+      "Only 13% said a mentor never replied. Even among those who had contacted a mentor, 41% still didn't know what to ask.",
     answerTitle: "A mentor, and a small pod",
     answer: "You don't have to email strangers and hope. You join a small pod with a mentor who stays with you for all 8 weeks.",
     change: "You get written feedback every week, and your mentor signs off on your question in week 3.",
@@ -175,7 +175,7 @@ export const WEEKS = [
   { title: "Read a paper", task: "Read one paper in three passes, until you can explain it.", mentor: "Gives written feedback on your summary.", output: "An annotated paper and a one-page summary" },
   { title: "Lock your question", task: "Find the gap, then lock a question and a hypothesis.", mentor: "Signs off on your question, so nobody starts a project they can't finish.", output: "A locked question and hypothesis" },
   { title: "Design your study", task: "Plan a survey, public data, a short review or simple code. Learn consent, anonymity and keeping personal data out.", mentor: "Gives written feedback on your plan.", output: "A study proposal and timeline" },
-  { title: "Collect data", task: "Test it on a few responses, then run your survey or pull your dataset. Doing a review? Screen and sort papers.", mentor: "Gives written feedback on what you collected.", output: "A real dataset, or screened papers" },
+  { title: "Collect data", task: "Pilot it first, then run your survey or pull your dataset. Doing a review? Sort papers instead.", mentor: "Gives written feedback on your data.", output: "A real dataset, or screened papers" },
   { title: "Clean and analyze", task: "Tidy your data, pick the test that fits it with our guide, and be honest about what it says.", mentor: "Gives written feedback on your analysis.", output: "A clean dataset and first results" },
   { title: "Visualize and write", task: "Turn your results into figures and a written draft, with your sources cited.", mentor: "Gives written feedback on your draft.", output: "Figures and a written draft" },
   { title: "Demo Day", task: "Give a 5-minute talk on what you found.", mentor: "Mentors and peers score the talks. Standout talks win awards, and everyone who completes Lattic gets a certificate.", output: "A 5-minute talk" },

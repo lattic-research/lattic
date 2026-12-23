@@ -106,7 +106,7 @@ export default function GuidePage() {
               <ul className="grid gap-2 [&_li]:ml-5 [&_li]:list-disc">
                 <li>Tell people what it&apos;s for, and let them say no or stop at any time.</li>
                 <li>Don&apos;t collect names, phone numbers, emails or anything that points to one person.</li>
-                <li>Stay away from questions about health, family problems, money or anything that could upset someone.</li>
+                <li>Stay away from questions about illness, family problems, money or anything that could upset someone.</li>
                 <li>Asking students? Get your school&apos;s permission, and show your questions to a teacher or parent first.</li>
               </ul>
             </Step>

@@ -24,7 +24,7 @@ export default function MentorsPage() {
               Be the person who writes back.
             </h1>
             <p className="mt-6 max-w-[48ch] text-[1.15rem] text-[#cfd0d4]">
-              Most high school students never start research because they don&apos;t know who to ask. Mentor one small pod for
+              80% of high school students we surveyed don&apos;t know who to contact or what to ask. Mentor one small pod for
               8 weeks, about 1 to 1.5 hours a week, starting April 2027.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">

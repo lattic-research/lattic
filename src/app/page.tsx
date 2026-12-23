@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ScrollFx } from "@/components/motion/scroll-fx";
 import { Container, Section, H2, Lede, ButtonLink, Dot } from "@/components/primitives";
@@ -12,6 +13,8 @@ import { WaitlistCta } from "@/components/waitlist-cta";
 import { LogoMark } from "@/components/logo";
 import { siteUrl } from "@/lib/server/email";
 import { DIFFERENT, FAMILIAR, FAQS, OUTPUTS, PROBLEM_NUMBERS } from "@/lib/content";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function Home() {
   return (
@@ -45,7 +48,7 @@ export default function Home() {
               Turn the question in your head into a project of your own. In 8 weeks you pick it, collect real data and
               show what you found at Demo Day. No lab needed.
             </p>
-            <div data-hero-reveal className="flex flex-wrap gap-3">
+            <div data-hero-reveal className="flex flex-wrap gap-3 max-sm:gap-2.5 max-sm:[&_a]:px-4">
               <ButtonLink href="/waitlist">Join the waitlist</ButtonLink>
               <ButtonLink href="/#program" variant="quiet">
                 See how it works
@@ -99,7 +102,7 @@ export default function Home() {
           ))}
         </ul>
         <p data-up className="mt-10 max-w-[56ch] text-soft">
-          Most students aren&apos;t being turned down by mentors. They never start.{" "}
+          They aren&apos;t being turned down by mentors. They never start.{" "}
           <Link href="/survey" className="text-apricot underline decoration-apricot/40 underline-offset-4 hover:decoration-apricot">
             See what the survey told us
           </Link>
@@ -167,7 +170,7 @@ export default function Home() {
             <H2 className="mt-3 max-w-[20ch]">Got about an hour a week? Mentor a pod.</H2>
             <Lede>It takes about 1 to 1.5 hours a week. You give your pod written feedback, sign off their questions and teach one session you choose, with a ready-made kit.</Lede>
           </div>
-          <div className="flex flex-wrap gap-3 md:justify-end">
+          <div className="flex flex-wrap gap-3 max-sm:gap-2.5 max-sm:[&_a]:px-4 md:justify-end">
             <ButtonLink href="/mentors#apply">Apply to mentor</ButtonLink>
             <ButtonLink href="/mentors" variant="quiet">
               What it involves

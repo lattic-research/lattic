@@ -1,6 +1,6 @@
 # Lattic site
 
-Next.js 16 + Tailwind 4 + GSAP. Black theme with apricot (students), sand (mentors) and mint (progress) accents.
+Next.js 16 + Tailwind 4 + GSAP. Dark theme with one warm peach accent, plus quiet sand (mentors) and sage (progress). No purple, no neon.
 
 ## Run it
 
@@ -12,13 +12,14 @@ npm run build    # production build
 
 ## Pages
 
-- `/` home: hero, survey dot lattice, quotes, barriers, 8-week program, brief examples, outputs, mentors, FAQ, waitlist prompt
+- `/` home: hero, student quotes and numbers, 8-week program, what you finish with, founder, mentors, FAQ, waitlist prompt
 - `/survey` full survey findings, plus how the survey was run
-- `/mentors` mentor details
+- `/mentors` mentor details and application form
 - `/waitlist` student waitlist: two short steps, no login (`src/components/waitlist/`)
 - `/r/CODE` a student's invite link. Opens the waitlist with their code filled in
 - `/my/TOKEN` a student's own page: friend count, invite link, remove me. The link is the key, so treat it as a secret
-- `/join?tab=mentor` mentor application (plain `/join` goes to `/waitlist`)
+- `/guide` free start guide, linked from the student page, welcome email, survey and menu (`src/components/guide.tsx`)
+- `/join` old address: `?tab=mentor` goes to `/mentors#apply`, anything else to `/waitlist`
 - `/admin` everything in the database. Opens only with a code sent to research.lattic@gmail.com
 - `/privacy`, `/terms` drafts: the team must read them before launch
 
@@ -48,11 +49,17 @@ Postgres (Neon). Tables are in `db/schema.sql`, in a private schema called `latt
 | `RESEND_API_KEY` | Turns emails on. Without it, sign-ups save, no emails go out and admin sign-in is off |
 | `EMAIL_FROM` | Sender, such as `Lattic <hello@yourdomain>` |
 | `RESEND_WEBHOOK_SECRET` | Lets bounced addresses stop counting. Webhook address: `/api/webhooks/resend` |
+| `NEXT_PUBLIC_WHATSAPP_URL` | Optional. Shows a WhatsApp link to students on the waitlist |
 | `NEXT_PUBLIC_SITE_URL` | Your real address, used in email links |
 
 Never put real values, or any student's details, in this repo.
 
 ## Rules worth knowing
+
+- Survey numbers are percentages only, worded "students we surveyed". Never publish how many students answered
+- Not decided yet, so never state them: pod size, seat count, student hours, exact start date, certificate rules
+- Naman's paper shows only when its title, venue and link are filled in (`PAPER` in `src/app/founder/page.tsx`)
+- Social links show only when they have an address (`LINKS` in `src/components/social.tsx`)
 
 - Everyone on the waitlist has early access. 3 friends give priority access (`FRIENDS_FOR_PRIORITY` in `src/lib/waitlist.ts`)
 - A friend counts from step 1, once per inbox. Removed students and bounced addresses don't count

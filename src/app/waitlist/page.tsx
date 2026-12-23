@@ -49,7 +49,13 @@ export default function WaitlistPage() {
 
       <Section>
         <Container className="grid gap-10 px-0! md:grid-cols-[1fr_1.6fr] md:gap-16">
-          <H2>Quick answers.</H2>
+          <div>
+            <H2>Quick answers.</H2>
+            <p className="mt-4 text-soft">Something else? <a className="text-apricot underline decoration-apricot/40 underline-offset-4 hover:decoration-apricot" href="mailto:research.lattic@gmail.com">Write to us</a>.</p>
+            <a href="#join" className="mt-8 hidden items-center justify-center rounded-xl bg-apricot px-6 py-4 leading-none font-semibold text-ink transition-colors hover:bg-[#ffc3a3] md:inline-flex">
+              Join the waitlist
+            </a>
+          </div>
           <div className="divide-y divide-line border-y border-line">
             {ANSWERS.map(([q, a]) => (
               <details key={q} className="group">
@@ -62,7 +68,7 @@ export default function WaitlistPage() {
             ))}
           </div>
         </Container>
-        <a href="#join" className="mt-10 inline-flex w-full items-center justify-center rounded-xl bg-apricot px-6 py-4 leading-none font-semibold text-ink transition-colors hover:bg-[#ffc3a3] sm:w-auto">
+        <a href="#join" className="mt-10 inline-flex w-full items-center justify-center rounded-xl bg-apricot px-6 py-4 leading-none font-semibold text-ink transition-colors hover:bg-[#ffc3a3] md:hidden">
           Join the waitlist
         </a>
       </Section>
