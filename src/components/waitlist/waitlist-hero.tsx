@@ -224,7 +224,7 @@ function Hero({ countries, inBrowser }: { countries: Country[]; inBrowser: boole
           <ul className="mt-6 grid gap-3 text-soft">
             {[
               ["apricot", "For students in Grades 9 to 12"],
-              ["lilac", "First cohort starts April 2027, completely free"],
+              ["sand", "First cohort starts April 2027, completely free"],
               ["mint", "Limited seats, and the waitlist applies before the public"],
             ].map(([tone, t]) => (
               <li key={t} className="grid grid-cols-[12px_1fr] items-baseline gap-3.5">
@@ -319,7 +319,7 @@ function Hero({ countries, inBrowser }: { countries: Country[]; inBrowser: boole
                   {TOPICS.map((t) => {
                     const on = d.topics.includes(t);
                     return (
-                      <button key={t} type="button" aria-pressed={on} onClick={() => toggle(t)} className={cn("rounded-full border px-3.5 py-2.5 text-[0.92rem] leading-none transition-colors", on ? "border-lilac bg-lilac font-medium text-ink" : "border-line bg-ink text-soft hover:border-mute")}>
+                      <button key={t} type="button" aria-pressed={on} onClick={() => toggle(t)} className={cn("rounded-full border px-3.5 py-2.5 text-[0.92rem] leading-none transition-colors", on ? "border-sand bg-sand font-medium text-ink" : "border-line bg-ink text-soft hover:border-mute")}>
                         {t}
                       </button>
                     );

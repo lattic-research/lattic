@@ -74,14 +74,14 @@ function FriendLattice({ friends }: { friends: number }) {
   return (
     <svg ref={svg} viewBox="0 0 200 120" className="h-auto w-[170px] shrink-0 overflow-visible" role="img" aria-label={`${friends} of ${FRIENDS_FOR_PRIORITY} friends joined`}>
       {NODES.map((n, i) => (
-        <line key={i} x1={YOU.x} y1={YOU.y} x2={n.x} y2={n.y} stroke={i < friends ? (full ? "#7FE0BE" : "#FFB088") : "#3b404b"} strokeWidth="2" strokeDasharray={i < friends ? undefined : "3 6"} strokeLinecap="round" className="transition-[stroke] duration-500" />
+        <line key={i} x1={YOU.x} y1={YOU.y} x2={n.x} y2={n.y} stroke={i < friends ? (full ? "#93CDB6" : "#FFB088") : "#3b404b"} strokeWidth="2" strokeDasharray={i < friends ? undefined : "3 6"} strokeLinecap="round" className="transition-[stroke] duration-500" />
       ))}
-      <circle cx={YOU.x} cy={YOU.y} r="17" fill="#B9A8FF" />
+      <circle cx={YOU.x} cy={YOU.y} r="17" fill="#E6D3A8" />
       <text x={YOU.x} y={YOU.y + 4} textAnchor="middle" fontSize="11" fontWeight="600" fill="#0c0d10">You</text>
       {NODES.map((n, i) => (
         <g key={i}>
           <circle cx={n.x} cy={n.y} r="11" fill="#15171c" stroke="#3b404b" strokeWidth="2" />
-          {i < friends && <circle data-node cx={n.x} cy={n.y} r="12" fill={full ? "#7FE0BE" : "#FFB088"} className="transition-[fill] duration-500" />}
+          {i < friends && <circle data-node cx={n.x} cy={n.y} r="12" fill={full ? "#93CDB6" : "#FFB088"} className="transition-[fill] duration-500" />}
         </g>
       ))}
     </svg>

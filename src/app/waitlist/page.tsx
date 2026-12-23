@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 const EXAMPLES = [
   { topic: "Mind and behaviour", q: "Does having a phone in your hand slow your reactions?", how: "Drop a ruler and measure how fast your friends catch it.", tone: "text-apricot" },
   { topic: "Environment", q: "Do cities with more trees stay cooler in summer?", how: "Compare free public data for 20 cities.", tone: "text-mint" },
-  { topic: "School life", q: "Do hotter classrooms make it harder to focus?", how: "Log the temperature and run a short survey.", tone: "text-lilac" },
+  { topic: "School life", q: "Do hotter classrooms make it harder to focus?", how: "Log the temperature and run a short survey.", tone: "text-sand" },
 ];
 
 const ANSWERS = [

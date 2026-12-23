@@ -1,13 +1,13 @@
 /**
  * Small animated SVG illustrations. Pure SVG + CSS keyframes (see globals.css, `.dd-*` classes), so they cost almost
- * nothing and stop under prefers-reduced-motion. Colours: apricot = student, lilac = mentor, mint = progress.
+ * nothing and stop under prefers-reduced-motion. Colours: apricot = student, sand = mentor, mint = progress.
  */
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 const A = "#FFB088";
-const L = "#B9A8FF";
-const M = "#7FE0BE";
+const L = "#E6D3A8";
+const M = "#93CDB6";
 const P = "#F4F1EC";
 
 /** Round computed coordinates so server and browser render identical numbers (no hydration mismatch). */
@@ -148,7 +148,7 @@ export type FaqArtKind = "who" | "lab" | "time" | "mentors" | "free" | "independ
 
 export function FaqArt({ kind, className }: { kind: FaqArtKind; className?: string }) {
   return (
-    <div className={cn("relative overflow-hidden bg-[radial-gradient(circle_at_30%_20%,#24212c,#15171c_70%)]", className)}>
+    <div className={cn("relative overflow-hidden bg-[radial-gradient(circle_at_30%_20%,#272320,#15171c_70%)]", className)}>
       <svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid meet" className="absolute inset-0 h-full w-full" aria-hidden="true">
         {ART[kind]}
       </svg>

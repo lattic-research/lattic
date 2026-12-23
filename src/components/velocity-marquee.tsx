@@ -5,11 +5,11 @@ import { gsap, ScrollTrigger, useGSAP, prefersReducedMotion } from "@/lib/motion
 
 const ITEMS = [
   { text: "No lab needed", tone: "#FFB088" },
-  { text: "Real data, real results", tone: "#7FE0BE" },
-  { text: "A mentor in your field", tone: "#B9A8FF" },
+  { text: "Real data, real results", tone: "#93CDB6" },
+  { text: "A mentor in your field", tone: "#E6D3A8" },
   { text: "Grades 9 to 12", tone: "#FFB088" },
-  { text: "Demo Day in week 8", tone: "#7FE0BE" },
-  { text: "Starts April 2027", tone: "#B9A8FF" },
+  { text: "Demo Day in week 8", tone: "#93CDB6" },
+  { text: "Starts April 2027", tone: "#E6D3A8" },
 ];
 
 function Row() {

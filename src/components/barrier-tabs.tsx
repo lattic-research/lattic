@@ -67,8 +67,8 @@ export function BarrierTabs() {
           <p className="text-[0.9rem] font-medium text-mint">How Lattic helps</p>
           <h3 data-anim className="font-display mt-3 text-[1.75rem] leading-[1.15] font-medium">{b.answerTitle}</h3>
           <p data-anim className="mt-4 max-w-[48ch] text-soft">{b.answer}</p>
-          <p className="mt-6 rounded-xl border border-lilac/25 bg-lilac/[0.08] px-4 py-3.5 text-[0.98rem] text-[#e6e0ff]">
-            <span className="font-semibold text-lilac">What changes for you: </span>
+          <p className="mt-6 rounded-xl border border-sand/25 bg-sand/[0.08] px-4 py-3.5 text-[0.98rem] text-[#f5ecd8]">
+            <span className="font-semibold text-sand">What changes for you: </span>
             {b.change}
           </p>
           <ButtonLink href="/waitlist" className="mt-7">

@@ -3,8 +3,8 @@
 /* Big, tall screens with motion allowed: the 8-week flaps are dealt onto a pinned screen (see week-flaps.tsx). */
 @custom-variant deal (@media (min-width: 1200px) and (min-height: 720px) and (prefers-reduced-motion: no-preference));
 
-/* Lattic design tokens: a soft charcoal black with three friendly accents.
-   Apricot = the student, lilac = the mentor, mint = progress and results. */
+/* Lattic design tokens: a soft charcoal black with one warm peach accent.
+   Apricot = the student and every button, sand = the mentor, sage (mint) = progress and results. No purple, no neon. */
 :root {
   --background: #0c0d10;
   --foreground: #f4f1ec;
@@ -21,9 +21,9 @@
   --color-soft: #d4d5d9;
   --color-mute: #a4a7af;
   --color-apricot: #ffb088;
-  --color-apricot-light: #ffd3bd;
-  --color-lilac: #b9a8ff;
-  --color-mint: #7fe0be;
+  --color-terracotta: #c97c57;
+  --color-sand: #e6d3a8;
+  --color-mint: #93cdb6;
 
   /* shadcn-style tokens used by the 21st components */
   --color-background: var(--background);
@@ -149,7 +149,7 @@ p, li, dd {
 
 /* ---------- Hero light (components/hero-light.tsx) ---------- */
 .hl-aurora {
-  background: conic-gradient(from 0deg, rgba(255,176,136,.55), rgba(185,168,255,.5), rgba(127,224,190,.35), rgba(255,176,136,.0) 70%, rgba(255,176,136,.55));
+  background: conic-gradient(from 0deg, rgba(255,176,136,.55), rgba(230,211,168,.5), rgba(147,205,182,.35), rgba(255,176,136,.0) 70%, rgba(255,176,136,.55));
   filter: blur(90px);
   opacity: .22;
   mask-image: radial-gradient(closest-side, #000 30%, transparent 100%);
@@ -168,12 +168,12 @@ p, li, dd {
 }
 .hl-orb-b {
   top: 18%; right: 14%; width: 46%; aspect-ratio: 1;
-  background: radial-gradient(closest-side, rgba(185,168,255,.17), transparent 72%);
+  background: radial-gradient(closest-side, rgba(230,211,168,.17), transparent 72%);
   animation: hl-drift-b 37s ease-in-out infinite alternate, hl-fade 19s ease-in-out -6s infinite alternate;
 }
 .hl-orb-c {
   bottom: -30%; left: -12%; width: 52%; aspect-ratio: 1;
-  background: radial-gradient(closest-side, rgba(127,224,190,.11), transparent 72%);
+  background: radial-gradient(closest-side, rgba(147,205,182,.11), transparent 72%);
   animation: hl-drift-c 43s ease-in-out infinite alternate, hl-fade 23s ease-in-out -11s infinite alternate;
 }
 @keyframes hl-turn { to { rotate: 360deg; } }

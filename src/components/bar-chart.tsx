@@ -3,7 +3,7 @@ import { toneColor } from "./primitives";
 
 /**
  * Horizontal bar chart. Values are percentages (0 to 100) unless `max` is given.
- * One colour rule on every chart: apricot = the answers Lattic is built around, lilac = everything else.
+ * One colour rule on every chart: apricot = the answers Lattic is built around, grey = everything else.
  */
 export function BarChart({ title, note, bars, max = 100 }: { title: string; note?: string; bars: Bar[]; max?: number }) {
   return (
@@ -23,7 +23,7 @@ export function BarChart({ title, note, bars, max = 100 }: { title: string; note
                 <div
                   data-bar
                   className="h-full rounded-full"
-                  style={{ width: `${(b.value / max) * 100}%`, background: b.tone === "apricot" ? toneColor.apricot : toneColor.lilac }}
+                  style={{ width: `${(b.value / max) * 100}%`, background: b.tone === "apricot" ? toneColor.apricot : toneColor.stone }}
                 />
               </div>
             </li>

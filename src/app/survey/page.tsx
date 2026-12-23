@@ -30,13 +30,13 @@ const METHOD = [
   },
   {
     icon: BookOpenText,
-    tone: "#B9A8FF",
+    tone: "#E6D3A8",
     title: "We read",
     text: "Every written answer, word for word. The quotes on this page are copied exactly as students typed them.",
   },
   {
     icon: Calculator,
-    tone: "#7FE0BE",
+    tone: "#93CDB6",
     title: "We counted",
     text: "Every number comes straight from the responses, not from estimates or guesses.",
   },
@@ -135,7 +135,7 @@ export default function SurveyPage() {
             What Lattic is built around
           </span>
           <span className="inline-flex items-center gap-2">
-            <i aria-hidden="true" className="h-2.5 w-6 rounded-full bg-lilac" />
+            <i aria-hidden="true" className="h-2.5 w-6 rounded-full bg-sand" />
             Other answers
           </span>
         </p>

@@ -71,7 +71,7 @@ export default function Home() {
             <li key={q.text} className="flex flex-col justify-between gap-8 rounded-[20px] border border-line bg-surface p-7">
               <p className="font-display text-[1.45rem] leading-[1.3] italic">&ldquo;{q.text}&rdquo;</p>
               <p className="flex items-center gap-2.5 text-[0.9rem] text-mute">
-                <Dot tone={(["apricot", "lilac", "mint"] as const)[i % 3]} />
+                <Dot tone={(["apricot", "sand", "mint"] as const)[i % 3]} />
                 {q.who}
               </p>
             </li>
@@ -102,7 +102,7 @@ export default function Home() {
           ))}
         </ul>
         <div data-up className="mt-4 rounded-[20px] border border-line bg-surface p-7">
-          <p className="font-medium text-lilac">Every week ends with</p>
+          <p className="font-medium text-sand">Every week ends with</p>
           <h3 className="font-display mt-2 text-[1.5rem] leading-tight font-medium">A Paper of the Week.</h3>
           <p className="mt-2 text-soft">A short look at a study that sounds silly but is completely real.</p>
         </div>
@@ -143,7 +143,7 @@ export default function Home() {
       <Section id="mentors">
         <div className="grid items-end gap-8 md:grid-cols-[1.3fr_1fr] md:gap-16">
           <div>
-            <p className="font-medium text-lilac">For undergrad and master&apos;s students</p>
+            <p className="font-medium text-sand">For undergrad and master&apos;s students</p>
             <H2 className="mt-3 max-w-[20ch]">1 to 1.5 hours a week. One small pod.</H2>
             <Lede>Give written feedback, sign off your pod&apos;s questions, then teach a few sessions. We give you a session kit for every lesson.</Lede>
           </div>

@@ -8,7 +8,7 @@ import { gsap, SplitText, useGSAP, lockScroll, unlockScroll, prefersReducedMotio
  *  doesn't skip it). Client-side navigation back to the home page then skips it. */
 let played = false;
 
-const ACCENTS = ["#FFB088", "#B9A8FF", "#7FE0BE"];
+const ACCENTS = ["#FFB088", "#E6D3A8", "#93CDB6"];
 const maxD = Math.max(...LOGO_DOTS.map(([x, y]) => Math.hypot(x - CENTER.x, y - CENTER.y)));
 
 /**

@@ -15,12 +15,12 @@ function mix(a: string, b: string, t: number) {
  * The Lattic logo mark in the hero, alive:
  *  - a slow ripple runs out from the centre when idle;
  *  - the whole lattice tilts toward the cursor;
- *  - dots near the cursor push away, grow and light up apricot, with lilac on the edge of the reach;
+ *  - dots near the cursor push away, grow and light up apricot, with sand on the edge of the reach;
  *  - with no cursor on it, a soft light wanders across the lattice on its own, and its colour slowly cycles through
- *    apricot, lilac and mint, so the mark is never quite the same twice.
+ *    apricot, sand and mint, so the mark is never quite the same twice.
  */
 
-const CYCLE = ["#FFB088", "#B9A8FF", "#7FE0BE"];
+const CYCLE = ["#FFB088", "#E6D3A8", "#93CDB6"];
 /** The wandering light's colour at time t (seconds): a slow loop through the three accents. */
 function cycleColor(t: number) {
   const u = (t / 9) % CYCLE.length;
@@ -100,8 +100,8 @@ export function HeroLattice() {
           "fill",
           p.g > 0.02
             ? p.g > 0.35
-              ? mix("#B9A8FF", "#FFB088", Math.min(1, (p.g - 0.35) / 0.4))
-              : mix("#F4F1EC", "#B9A8FF", p.g / 0.35)
+              ? mix("#E6D3A8", "#FFB088", Math.min(1, (p.g - 0.35) / 0.4))
+              : mix("#F4F1EC", "#E6D3A8", p.g / 0.35)
             : p.w > 0.02
               ? mix("#F4F1EC", hot, Math.min(1, p.w * 1.1))
               : "#F4F1EC",

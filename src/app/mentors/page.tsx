@@ -23,7 +23,7 @@ export default function MentorsPage() {
         <HeroLight intensity={0.85} />
         <Container className="relative grid items-center gap-12 md:grid-cols-[1.2fr_1fr]">
           <div>
-            <p className="text-lilac">Mentor network</p>
+            <p className="text-sand">Mentor network</p>
             <h1 className="font-display mt-3 max-w-[15ch] text-[clamp(2.6rem,5.5vw,4.6rem)] leading-[1.02] font-normal">
               Mentors who read your work, not just your email.
             </h1>
@@ -48,7 +48,7 @@ export default function MentorsPage() {
           <ol className="grid gap-4">
             {WEEK_FOR_MENTOR.map(([title, text], i) => (
               <li key={title} className="grid grid-cols-[40px_1fr] gap-4 rounded-[16px] border border-line bg-surface p-5">
-                <span className="grid size-9 place-items-center rounded-full bg-lilac text-[0.9rem] font-semibold text-ink">{i + 1}</span>
+                <span className="grid size-9 place-items-center rounded-full bg-sand text-[0.9rem] font-semibold text-ink">{i + 1}</span>
                 <div>
                   <p className="font-semibold">{title}</p>
                   <p className="mt-1 text-soft">{text}</p>
@@ -65,7 +65,7 @@ export default function MentorsPage() {
           <ul className="divide-y divide-line border-y border-line">
             {MENTOR_GETS.map((g) => (
               <li key={g} className="grid grid-cols-[12px_1fr] items-baseline gap-4 py-5 text-soft">
-                <Dot tone="lilac" />
+                <Dot tone="sand" />
                 {g}
               </li>
             ))}

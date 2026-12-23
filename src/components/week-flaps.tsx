@@ -19,7 +19,7 @@ const smooth = (t: number) => t * t * (3 - 2 * t);
 const outCubic = (t: number) => 1 - (1 - t) ** 3;
 const inOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
-const TONES = ["#FFB088", "#FFB088", "#FFB088", "#B9A8FF", "#B9A8FF", "#B9A8FF", "#7FE0BE", "#7FE0BE"];
+const TONES = ["#FFB088", "#FFB088", "#FFB088", "#E6D3A8", "#E6D3A8", "#E6D3A8", "#93CDB6", "#93CDB6"];
 const RADIUS = 18;
 
 type Geo = { w: number; h: number; bx: number; by: number; bw: number; bh: number };
@@ -248,7 +248,7 @@ export function WeekFlaps() {
           ref={bloom}
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-[-20%] bottom-0 hidden h-[80svh] opacity-[.15] deal:block"
-          style={{ background: "radial-gradient(50% 55% at 50% 100%, rgba(255,176,136,.32) 0%, rgba(185,168,255,.16) 38%, rgba(12,13,16,0) 72%)" }}
+          style={{ background: "radial-gradient(50% 55% at 50% 100%, rgba(255,176,136,.32) 0%, rgba(230,211,168,.16) 38%, rgba(12,13,16,0) 72%)" }}
         />
         <div
           ref={title}

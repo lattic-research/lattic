@@ -205,7 +205,7 @@ function Bars({ title, rows, onPick }: { title: string; rows: Count[]; onPick?: 
           const inner = (
             <>
               <span className="flex justify-between gap-3 text-[0.92rem]"><span className="min-w-0 truncate text-soft">{r.label}</span><span className="font-semibold tabular-nums">{r.n}</span></span>
-              <span className="mt-1 block h-1.5 rounded-full bg-line"><span className="block h-full rounded-full bg-lilac" style={{ width: `${(r.n / max) * 100}%` }} /></span>
+              <span className="mt-1 block h-1.5 rounded-full bg-line"><span className="block h-full rounded-full bg-sand" style={{ width: `${(r.n / max) * 100}%` }} /></span>
             </>
           );
           return <li key={r.label}>{onPick ? <button type="button" className="block w-full text-left" onClick={() => onPick(r.label)}>{inner}</button> : inner}</li>;

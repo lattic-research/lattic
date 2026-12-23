@@ -20,7 +20,7 @@ export default function Image() {
           <div style={{ display: "flex", fontSize: 28, color: "#ffb088" }}>Grades 9 to 12. First cohort free.</div>
         </div>
         {LOGO_DOTS.map(([x, y, o], i) => (
-          <div key={i} style={{ position: "absolute", left: 740 + (x - MARK_BOX.x) * k, top: 100 + (y - MARK_BOX.y) * k, width: DOT_R * 2 * k * 1.15, height: DOT_R * 2 * k * 1.15, borderRadius: 99, background: i % 9 === 4 ? "#ffb088" : i % 11 === 6 ? "#b9a8ff" : i % 13 === 9 ? "#7fe0be" : "#f4f1ec", opacity: o }} />
+          <div key={i} style={{ position: "absolute", left: 740 + (x - MARK_BOX.x) * k, top: 100 + (y - MARK_BOX.y) * k, width: DOT_R * 2 * k * 1.15, height: DOT_R * 2 * k * 1.15, borderRadius: 99, background: i % 9 === 4 ? "#ffb088" : i % 11 === 6 ? "#e6d3a8" : i % 13 === 9 ? "#93cdb6" : "#f4f1ec", opacity: o }} />
         ))}
       </div>
     ),

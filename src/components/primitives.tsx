@@ -58,11 +58,11 @@ export function ButtonLink({
 
 export const toneColor = {
   apricot: "var(--color-apricot)",
-  apricotLight: "var(--color-apricot-light)",
+  terracotta: "var(--color-terracotta)",
   apricotDim: "rgba(255,176,136,.28)",
-  lilac: "var(--color-lilac)",
+  sand: "var(--color-sand)",
   mint: "var(--color-mint)",
-  muted: "#4a4f5b",
+  stone: "#77756f",
   faint: "#2a2e37",
 } as const;
 

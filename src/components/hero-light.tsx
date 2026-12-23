@@ -5,7 +5,7 @@ import { gsap, prefersReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 /**
- * The light behind a hero. Three soft colour fields (apricot, lilac, mint) drift on long, out-of-step loops, so the
+ * The light behind a hero. Three soft colour fields (apricot, sand, mint) drift on long, out-of-step loops, so the
  * light is never quite the same twice, with a slowly turning aurora under them. On screens with a mouse, a soft
  * spotlight follows the cursor across the hero. Everything here only moves (transform) or fades (opacity).
  *
@@ -76,7 +76,7 @@ export function HeroLight({ className, intensity = 1 }: { className?: string; in
         className="absolute top-0 left-0 size-[640px] opacity-0 will-change-transform"
         style={{
           background:
-            "radial-gradient(closest-side, rgba(255,176,136,.16), rgba(185,168,255,.08) 45%, transparent 75%)",
+            "radial-gradient(closest-side, rgba(255,176,136,.16), rgba(230,211,168,.08) 45%, transparent 75%)",
         }}
       />
       {/* A faint vignette keeps the text side calm. */}

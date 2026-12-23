@@ -1,6 +1,6 @@
 # Lattic site
 
-Next.js 16 + Tailwind 4 + GSAP. Black theme with apricot (students), lilac (mentors) and mint (progress) accents.
+Next.js 16 + Tailwind 4 + GSAP. Black theme with apricot (students), sand (mentors) and mint (progress) accents.
 
 ## Run it
 

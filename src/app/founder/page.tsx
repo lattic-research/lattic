@@ -46,7 +46,7 @@ export default function FounderPage() {
           aria-hidden="true"
           data-parallax="120"
           data-parallax-start="top"
-          className="pointer-events-none absolute -top-[30%] -right-[10%] h-[130%] w-[65%] bg-[radial-gradient(closest-side,rgba(255,176,136,.11),rgba(185,168,255,.06)_55%,transparent_75%)]"
+          className="pointer-events-none absolute -top-[30%] -right-[10%] h-[130%] w-[65%] bg-[radial-gradient(closest-side,rgba(255,176,136,.11),rgba(230,211,168,.06)_55%,transparent_75%)]"
         />
         <Container className="relative grid items-center gap-12 md:grid-cols-[1.25fr_1fr] md:gap-16">
           <div>
@@ -67,7 +67,7 @@ export default function FounderPage() {
           {/* Portrait card: initials on the lattice until there's a photo. */}
           <figure data-up className="m-0 justify-self-center md:justify-self-end">
             <div className="relative w-full max-w-[260px] rotate-[2deg] rounded-[22px] border border-line bg-surface p-4 shadow-[0_30px_60px_-30px_rgba(0,0,0,.8)] md:w-[300px] md:max-w-none">
-              <div className="relative grid aspect-[4/5] place-items-center overflow-hidden rounded-[14px] bg-[radial-gradient(circle_at_30%_20%,rgba(255,176,136,.28),rgba(185,168,255,.18)_45%,#1c1f26_80%)]">
+              <div className="relative grid aspect-[4/5] place-items-center overflow-hidden rounded-[14px] bg-[radial-gradient(circle_at_30%_20%,rgba(255,176,136,.28),rgba(230,211,168,.18)_45%,#1c1f26_80%)]">
                 <LogoMark className="absolute w-[78%] opacity-20" />
                 <span className="font-display relative text-[5rem] leading-none text-paper">NP</span>
               </div>
@@ -101,7 +101,7 @@ export default function FounderPage() {
               <span className="h-1.5 w-full rounded-full bg-line" />
               <span className="h-1.5 w-full rounded-full bg-line" />
               <span className="h-1.5 w-2/3 rounded-full bg-line" />
-              <span className="mt-auto h-1.5 w-1/2 rounded-full bg-lilac/60" />
+              <span className="mt-auto h-1.5 w-1/2 rounded-full bg-sand/60" />
             </div>
           </div>
           <div>
@@ -142,7 +142,7 @@ export default function FounderPage() {
           <ul className="divide-y divide-line border-y border-line">
             {BELIEFS.map((b, i) => (
               <li key={b} data-up className="flex items-baseline gap-4 py-5">
-                <Dot tone={(["apricot", "lilac", "mint", "apricot"] as const)[i]} />
+                <Dot tone={(["apricot", "sand", "mint", "apricot"] as const)[i]} />
                 <span className="font-display text-[clamp(1.3rem,2.4vw,1.75rem)] leading-snug">{b}</span>
               </li>
             ))}

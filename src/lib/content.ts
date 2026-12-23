@@ -13,7 +13,7 @@ export const KEY_NUMBERS = [
 
 /* ---------- Survey lattice views (dot counts per group; shown as percentages) ---------- */
 
-export type DotGroup = { tone: "mint" | "lilac" | "apricot" | "apricotLight" | "apricotDim" | "faint"; n: number; label: string };
+export type DotGroup = { tone: "mint" | "sand" | "apricot" | "terracotta" | "apricotDim" | "faint"; n: number; label: string };
 
 export const LATTICE_VIEWS: {
   id: string;
@@ -29,7 +29,7 @@ export const LATTICE_VIEWS: {
     headline: "A third have done research. The biggest group wanted to, and never started.",
     groups: [
       { tone: "mint", n: 66, label: "done or doing a project" },
-      { tone: "lilac", n: 18, label: "started and stopped" },
+      { tone: "sand", n: 18, label: "started and stopped" },
       { tone: "apricot", n: 62, label: "considered it, never started" },
       { tone: "faint", n: 41, label: "never thought it was for them" },
     ],
@@ -42,8 +42,8 @@ export const LATTICE_VIEWS: {
     headline: "Four in five don't know who to write to, or what to ask.",
     groups: [
       { tone: "apricot", n: 75, label: "don't know who to contact" },
-      { tone: "apricotLight", n: 75, label: "don't know what to ask" },
-      { tone: "lilac", n: 25, label: "wrote, and got no response" },
+      { tone: "terracotta", n: 75, label: "don't know what to ask" },
+      { tone: "sand", n: 25, label: "wrote, and got no response" },
       { tone: "faint", n: 12, label: "no problem, or no answer" },
     ],
     answer: "You're matched with a mentor, and a six-field brief makes your first question specific.",
@@ -195,12 +195,12 @@ export const MENTOR_GETS = [
 
 /* ---------- Survey page charts (percent of all respondents unless noted) ---------- */
 
-export type Bar = { label: string; value: number; display?: string; tone?: "apricot" | "lilac" | "mint" | "muted" };
+export type Bar = { label: string; value: number; display?: string; tone?: "apricot" | "sand" | "mint" | "muted" };
 
 export const CHARTS = {
   segments: [
     { label: "Done or doing a project", value: 35.3, tone: "mint" },
-    { label: "Started and stopped", value: 9.6, tone: "lilac" },
+    { label: "Started and stopped", value: 9.6, tone: "sand" },
     { label: "Considered, never started", value: 33.2, tone: "apricot" },
     { label: "Never occurred to them", value: 21.9, tone: "muted" },
   ] as Bar[],
@@ -215,7 +215,7 @@ export const CHARTS = {
   challenge: [
     { label: "Don't know who to contact", value: 40.1, tone: "apricot" },
     { label: "Don't know what to ask", value: 40.1, tone: "apricot" },
-    { label: "No response from mentors", value: 13.4, tone: "lilac" },
+    { label: "No response from mentors", value: 13.4, tone: "sand" },
     { label: "Never faced a problem", value: 4.3, tone: "muted" },
     { label: "Blank or other", value: 2.1, tone: "muted" },
   ] as Bar[],
@@ -237,23 +237,23 @@ export const CHARTS = {
     { label: "Not sure", value: 1.1, tone: "muted" },
   ] as Bar[],
   projectTypes: [
-    { label: "Engineering or building", value: 34.8, tone: "lilac" },
+    { label: "Engineering or building", value: 34.8, tone: "sand" },
     { label: "Data or computational", value: 27.3, tone: "apricot" },
     { label: "Literature review", value: 25.8, tone: "apricot" },
     { label: "Survey or social science", value: 25.8, tone: "apricot" },
-    { label: "Theoretical", value: 24.2, tone: "lilac" },
+    { label: "Theoretical", value: 24.2, tone: "sand" },
     { label: "Lab or experiment", value: 12.1, tone: "muted" },
   ] as Bar[],
   features: [
     { label: "Step-by-step start guide", value: 88.8, display: "4.44", tone: "apricot" },
-    { label: "Public mentor directory", value: 83.6, display: "4.18", tone: "lilac" },
-    { label: "Verified mentor reviews", value: 83.2, display: "4.16", tone: "lilac" },
-    { label: "Starter tasks before contacting", value: 81.6, display: "4.08", tone: "lilac" },
+    { label: "Public mentor directory", value: 83.6, display: "4.18", tone: "sand" },
+    { label: "Verified mentor reviews", value: 83.2, display: "4.16", tone: "sand" },
+    { label: "Starter tasks before contacting", value: 81.6, display: "4.08", tone: "sand" },
     { label: "Peer group", value: 75.6, display: "3.78", tone: "muted" },
   ] as Bar[],
   formats: [
     { label: "Hands-on tasks with feedback", value: 70.1, tone: "apricot" },
-    { label: "Live mentor sessions", value: 47.6, tone: "lilac" },
+    { label: "Live mentor sessions", value: 47.6, tone: "sand" },
     { label: "Short video lessons", value: 47.1, tone: "muted" },
     { label: "A real project to figure out", value: 42.8, tone: "muted" },
     { label: "Learning alongside peers", value: 40.6, tone: "muted" },
@@ -269,7 +269,7 @@ export const CHARTS = {
     { label: "Statistics", value: 35.8, tone: "muted" },
   ] as Bar[],
   methods: [
-    { label: "YouTube or online search", value: 57.2, tone: "lilac" },
+    { label: "YouTube or online search", value: 57.2, tone: "sand" },
     { label: "Trial and error", value: 39.6, tone: "muted" },
     { label: "Guides or blogs", value: 35.3, tone: "muted" },
     { label: "Ask seniors or peers", value: 30.5, tone: "muted" },

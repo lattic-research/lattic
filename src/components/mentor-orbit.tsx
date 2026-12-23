@@ -158,21 +158,21 @@ export function MentorOrbit() {
           <circle cx={C.x} cy={C.y} r="86" fill="none" stroke="#2a2e37" strokeDasharray="2 7" />
           {Array.from({ length: SPARKS }, (_, i) => {
             const p = sparkPos(i, 0);
-            return <circle key={i} data-spark cx={r2(p.x)} cy={r2(p.y)} r={i % 4 ? 1.6 : 2.4} fill={["#FFB088", "#B9A8FF", "#7FE0BE", "#F4F1EC"][i % 4]} opacity=".4" />;
+            return <circle key={i} data-spark cx={r2(p.x)} cy={r2(p.y)} r={i % 4 ? 1.6 : 2.4} fill={["#FFB088", "#E6D3A8", "#93CDB6", "#F4F1EC"][i % 4]} opacity=".4" />;
           })}
           {Array.from({ length: PAGES }, (_, i) => {
             const p = pagePos(i, 0);
-            return <line key={i} data-line x1={C.x} y1={C.y} x2={r2(p.x)} y2={r2(p.y)} stroke="#B9A8FF" strokeOpacity=".3" strokeWidth="1.5" />;
+            return <line key={i} data-line x1={C.x} y1={C.y} x2={r2(p.x)} y2={r2(p.y)} stroke="#E6D3A8" strokeOpacity=".3" strokeWidth="1.5" />;
           })}
           {Array.from({ length: PAGES }, (_, i) => (
             <g key={i}>
-              <circle data-out cx={C.x} cy={C.y} r="3.2" fill="#7FE0BE" opacity="0" />
+              <circle data-out cx={C.x} cy={C.y} r="3.2" fill="#93CDB6" opacity="0" />
               <circle data-in cx={C.x} cy={C.y} r="3.2" fill="#FFB088" opacity="0" />
             </g>
           ))}
-          <circle data-halo cx={C.x} cy={C.y} r="56" fill="#B9A8FF" opacity=".12" />
-          <circle cx={C.x} cy={C.y} r="34" fill="#B9A8FF" opacity=".16" />
-          <circle cx={C.x} cy={C.y} r="22" fill="#B9A8FF" />
+          <circle data-halo cx={C.x} cy={C.y} r="56" fill="#E6D3A8" opacity=".12" />
+          <circle cx={C.x} cy={C.y} r="34" fill="#E6D3A8" opacity=".16" />
+          <circle cx={C.x} cy={C.y} r="22" fill="#E6D3A8" />
           {Array.from({ length: PAGES }, (_, i) => {
             const p = pagePos(i, 0);
             return (

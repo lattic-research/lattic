@@ -13,7 +13,7 @@ const DOT = 4.2;
 // Resting column heights (0 to 1): the shape of a few real answers from the survey, side by side.
 const BASE = [0.55, 0.8, 0.87, 0.7, 0.42, 0.57, 0.52, 0.35, 0.82, 0.49, 0.62, 0.4, 0.71, 0.3, 0.52, 0.47, 0.88, 0.6, 0.36];
 
-const TONES = ["#B9A8FF", "#FFB088", "#7FE0BE"];
+const TONES = ["#E6D3A8", "#FFB088", "#93CDB6"];
 
 /** Mix two hex colours into a hex colour. */
 function mix(a: string, b: string, t: number) {
@@ -24,7 +24,7 @@ function mix(a: string, b: string, t: number) {
 
 /**
  * A living dot chart for the survey page. Each column is a stack of dots, lit up to a height; the heights rest on the
- * shape of real answers and a slow wave rolls through them. The lit colour drifts from lilac to apricot to mint over
+ * shape of real answers and a slow wave rolls through them. The lit colour drifts from sand to apricot to mint over
  * time. On screens with a mouse the chart tilts toward the cursor, the columns under it rise, and the dots nearest it
  * swell and glow.
  */
@@ -67,7 +67,7 @@ export function SurveyField() {
       const k = Math.floor(u);
       const f = u - k;
       const top = mix(TONES[k], TONES[(k + 1) % 3], f * f * (3 - 2 * f));
-      const low = "#B9A8FF";
+      const low = "#E6D3A8";
 
       for (let c = 0; c < COLS; c++) {
         const wave = Math.sin(time * 1.1 - c * 0.42) * 0.12 + Math.sin(time * 0.37 + c * 0.9) * 0.06;
@@ -127,7 +127,7 @@ export function SurveyField() {
             const c = Math.floor(i / ROWS);
             const r = i % ROWS;
             const lit = ROWS - 1 - r < BASE[c] * ROWS;
-            return <circle key={i} cx={c * GAP + GAP / 2} cy={r * GAP + GAP / 2} r={DOT} fill={lit ? "#B9A8FF" : "#2a2e37"} opacity={lit ? 0.85 : 0.55} />;
+            return <circle key={i} cx={c * GAP + GAP / 2} cy={r * GAP + GAP / 2} r={DOT} fill={lit ? "#E6D3A8" : "#2a2e37"} opacity={lit ? 0.85 : 0.55} />;
           })}
         </svg>
       </div>
