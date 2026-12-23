@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense, useState, useSyncExternalStore } from "react";
+import { Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Menu, X } from "lucide-react";
 import { LogoMark, LogoWordmark } from "./logo";
 import { Container } from "./primitives";
@@ -14,6 +14,7 @@ const LINKS = [
   { href: "/founder", label: "Founder" },
   { href: "/mentors", label: "Mentors" },
   { href: "/survey", label: "Survey" },
+  { href: "/guide", label: "Start guide" },
 ];
 
 function NavLinks({ pathname }: { pathname: string }) {
@@ -42,10 +43,29 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const student = useSyncExternalStore(watchStudent, finishedStudent, () => "");
 
+  // Phone menu: Escape closes it and hands focus back, and so does tapping anywhere else.
+  const header = useRef<HTMLElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      toggle.current?.focus();
+    };
+    const away = (e: PointerEvent) => !header.current?.contains(e.target as Node) && setOpen(false);
+    window.addEventListener("keydown", key);
+    window.addEventListener("pointerdown", away);
+    return () => {
+      window.removeEventListener("keydown", key);
+      window.removeEventListener("pointerdown", away);
+    };
+  }, [open]);
+
   return (
-    <header className="sticky top-0 z-30 border-b border-line/60 bg-ink/85 backdrop-blur-md">
+    <header ref={header} className="sticky top-0 z-30 border-b border-line/60 bg-ink/85 backdrop-blur-md">
       <Container className="flex h-[70px] items-center justify-between gap-3 sm:gap-6">
-        <Link href="/" className="flex shrink-0 items-center gap-3" aria-label="Lattic home">
+        <Link href="/" className="flex shrink-0 items-center gap-3" aria-label="Lattic home" onClick={() => setOpen(false)}>
           <span data-nav-mark className="inline-flex">
             <LogoMark className="w-[28px] sm:w-[32px]" />
           </span>
@@ -54,7 +74,7 @@ export function SiteHeader() {
           </span>
         </Link>
 
-        <nav aria-label="Primary" className="hidden md:block">
+        <nav aria-label="Primary" className="hidden lg:block">
           {/* The current page isn't known in advance on private student pages, so the plain links show first. */}
           <Suspense fallback={<NavLinks pathname="" />}>
             <CurrentNavLinks />
@@ -65,6 +85,7 @@ export function SiteHeader() {
           <Link
             href={student ? `/my/${student}` : "/waitlist"}
             prefetch={student ? false : undefined}
+            onClick={() => setOpen(false)}
             className="rounded-xl bg-apricot px-4 py-2.5 text-[0.92rem] font-semibold whitespace-nowrap text-ink transition-colors hover:bg-[#ffc3a3]"
           >
             {student ? (
@@ -77,8 +98,9 @@ export function SiteHeader() {
             )}
           </Link>
           <button
+            ref={toggle}
             type="button"
-            className="grid size-10 place-items-center rounded-xl border border-line text-paper md:hidden"
+            className="grid size-11 place-items-center rounded-xl border border-line text-paper lg:hidden"
             aria-expanded={open}
             aria-controls="mobile-nav"
             aria-label={open ? "Close menu" : "Open menu"}
@@ -90,7 +112,7 @@ export function SiteHeader() {
       </Container>
 
       {open && (
-        <nav id="mobile-nav" aria-label="Primary" className="border-t border-line md:hidden">
+        <nav id="mobile-nav" aria-label="Primary" className="border-t border-line lg:hidden">
           <Container>
             <ul className="flex flex-col py-3 text-lg">
               {LINKS.map((l) => (

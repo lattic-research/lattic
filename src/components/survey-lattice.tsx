@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/motion";
 import { LATTICE_VIEWS } from "@/lib/content";
 import { Dot, toneColor } from "./primitives";
-import { cn } from "@/lib/utils";
+import { cn, tabKeys } from "@/lib/utils";
 
 const COLS = 10;
 const ROWS = 10; // about one dot for every 1% of the students surveyed
@@ -48,6 +48,8 @@ export function SurveyLattice() {
             type="button"
             id={`lat-tab-${v.id}`}
             aria-selected={i === active}
+            tabIndex={i === active ? 0 : -1}
+            onKeyDown={(e) => tabKeys(e, i, LATTICE_VIEWS.length, setActive)}
             aria-controls="lat-panel"
             onClick={() => setActive(i)}
             className={cn(

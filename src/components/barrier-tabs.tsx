@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/motion";
 import { BARRIERS } from "@/lib/content";
-import { cn } from "@/lib/utils";
+import { cn, tabKeys } from "@/lib/utils";
 import { ButtonLink } from "./primitives";
 
 export function BarrierTabs() {
@@ -38,6 +38,8 @@ export function BarrierTabs() {
             type="button"
             id={`bar-tab-${item.id}`}
             aria-selected={i === active}
+            tabIndex={i === active ? 0 : -1}
+            onKeyDown={(e) => tabKeys(e, i, BARRIERS.length, setActive)}
             aria-controls="bar-panel"
             onClick={() => setActive(i)}
             className={cn(

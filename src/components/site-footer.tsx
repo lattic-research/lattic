@@ -19,7 +19,7 @@ export function SiteFooter() {
         </div>
         <nav aria-label="Footer">
           <ul className="grid grid-cols-2 gap-x-6 [&_a]:inline-block [&_a]:py-1.5">
-            <li><Link className="hover:text-paper" href="/#program">How the program works</Link></li>
+            <li><Link className="hover:text-paper" href="/#program">How it works</Link></li>
             <li><Link className="hover:text-paper" href="/founder">Meet the founder</Link></li>
             <li><Link className="hover:text-paper" href="/survey">Survey findings</Link></li>
             <li><Link className="hover:text-paper" href="/guide">Free start guide</Link></li>

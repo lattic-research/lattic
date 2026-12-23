@@ -190,7 +190,7 @@ export default function ExpandableCardDemo() {
               <FaqArt kind={card.art} className="size-14 rounded-lg" />
             </motion.div>
             <div className="min-w-0 flex-1">
-              <motion.h3 layoutId={`title-${card.q}-${id}`} className="leading-snug font-medium text-paper">
+              <motion.h3 layoutId={`title-${card.q}-${id}`} className="leading-snug font-medium text-paper [text-wrap:pretty]">
                 {card.q}
               </motion.h3>
               <motion.p layoutId={`description-${card.q}-${id}`} className="mt-0.5 leading-snug text-mute">
