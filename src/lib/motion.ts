@@ -8,6 +8,9 @@ if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger, SplitText, ScrambleTextPlugin, useGSAP);
 }
 
+// Leaving a page mid-animation is normal here, so missing targets are not worth a console warning.
+gsap.config({ nullTargetWarn: false });
+
 export { gsap, ScrollTrigger, SplitText, useGSAP };
 
 /** Whether scrolling is locked (while the intro plays). Native scrolling only: no smooth-scroll library. */

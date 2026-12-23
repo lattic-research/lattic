@@ -38,6 +38,9 @@
 }
 
 /* Native scrolling. While the intro plays, scrolling is locked. */
+/* Set in layout.tsx before the page shows. */
+html[data-intro-seen] [data-intro] { display: none !important; }
+
 html.is-locked,
 html.is-locked body {
   overflow: hidden;

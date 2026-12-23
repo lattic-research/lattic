@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { Fraunces, Onest } from "next/font/google";
 import { SiteHeader } from "@/components/site-header";
@@ -30,9 +30,11 @@ export const metadata: Metadata = {
     "A student-run, 8-week research cohort for Grades 9 to 12. Pick a real question, collect real data and present it at Demo Day. No lab needed, and the first cohort is free.",
 };
 
+export const viewport: Viewport = { themeColor: "#0c0d10", colorScheme: "dark" };
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${fraunces.variable} ${onest.variable} antialiased`}>
+    <html lang="en" suppressHydrationWarning className={`${fraunces.variable} ${onest.variable} antialiased`}>
       <body className="flex min-h-screen flex-col font-sans text-[1.0625rem] leading-[1.65]">
         <a
           href="#main"
@@ -40,6 +42,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Skip to content
         </a>
+        {/* Skip the opening animation if they've seen it this visit, or came for a particular section. Runs before anything shows. */}
+        <script dangerouslySetInnerHTML={{ __html: `try{if(sessionStorage.getItem("lattic-intro")||location.hash)document.documentElement.dataset.introSeen="1"}catch(e){}` }} />
         <noscript>
           <style>{"[data-intro]{display:none!important}"}</style>
         </noscript>

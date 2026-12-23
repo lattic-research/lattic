@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { CENTER, DOT_R, LOGO_DOTS, MARK_BOX, WORDMARK, WORD_BOX } from "@/lib/logo";
 import { gsap, SplitText, useGSAP, lockScroll, unlockScroll, prefersReducedMotion, ScrollTrigger } from "@/lib/motion";
 
-/** Plays once per full page load. Set when the intro finishes (not when it starts, so React's dev double-run
+/** Plays once per visit (layout.tsx skips it on later loads, and for links to a section). Set when the intro finishes (not when it starts, so React's dev double-run
  *  doesn't skip it). Client-side navigation back to the home page then skips it. */
 let played = false;
 
@@ -47,7 +47,7 @@ export function Intro() {
         gsap.from(document.querySelectorAll("[data-hero-reveal]"), { y: 28, autoAlpha: 0, duration: 0.9, ease: "expo.out", stagger: 0.07, delay: delay + 0.25 });
       };
 
-      if (played || prefersReducedMotion()) {
+      if (played || prefersReducedMotion() || document.documentElement.dataset.introSeen) {
         gsap.set(el, { display: "none" });
         if (!prefersReducedMotion()) document.fonts.ready.then(contextSafe!(() => alive && revealHero(0.05)));
         return () => {
@@ -147,6 +147,9 @@ export function Intro() {
 
       function finish() {
         played = true;
+        try {
+          sessionStorage.setItem("lattic-intro", "1");
+        } catch {}
         gsap.set(document.querySelector("[data-hero-art]"), { autoAlpha: 1 });
         gsap.set(el, { display: "none" });
         unlockScroll();
