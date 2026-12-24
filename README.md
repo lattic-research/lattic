@@ -18,7 +18,7 @@ npm run build    # production build
 - `/waitlist` student waitlist: two short steps, no login (`src/components/waitlist/`)
 - `/r/CODE` a student's invite link. Opens the waitlist with their code filled in
 - `/my/TOKEN` a student's own page: friend count, invite link, remove me. The link is the key, so treat it as a secret
-- `/guide` free start guide, linked from the student page, welcome email, survey and menu (`src/components/guide.tsx`)
+- `/what-is-research` facts, myths and the research mindset, linked from the menu, student page and welcome email (text in `src/lib/content.ts`, parts in `src/components/research.tsx`)
 - `/join` old address: `?tab=mentor` goes to `/mentors#apply`, anything else to `/waitlist`
 - `/admin` everything in the database. Opens only with a code sent to research.lattic@gmail.com
 - `/privacy`, `/terms` drafts: the team must read them before launch

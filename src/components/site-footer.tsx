@@ -22,7 +22,7 @@ export function SiteFooter() {
             <li><Link className="hover:text-paper" href="/#program">How it works</Link></li>
             <li><Link className="hover:text-paper" href="/founder">Meet the founder</Link></li>
             <li><Link className="hover:text-paper" href="/survey">Survey findings</Link></li>
-            <li><Link className="hover:text-paper" href="/guide">Free start guide</Link></li>
+            <li><Link className="hover:text-paper" href="/what-is-research">What is research?</Link></li>
             <li><Link className="hover:text-paper" href="/mentors">For mentors</Link></li>
             <li><Link className="hover:text-paper" href="/privacy">Privacy Policy</Link></li>
             <li><Link className="hover:text-paper" href="/terms">Terms</Link></li>

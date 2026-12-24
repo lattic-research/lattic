@@ -81,7 +81,7 @@ export function StatusCard({ student, token, title, headingRef, children }: { st
         </p>
         <p className="text-soft">
           <strong className="font-semibold text-paper">Don&apos;t want to wait?</strong>{" "}
-          <Link className={quietLink} href="/guide">Start with our free step-by-step guide</Link>
+          <Link className={quietLink} href="/what-is-research">Find out what research really is</Link>
         </p>
         {LINKS.whatsapp && (
           <p className="text-soft">

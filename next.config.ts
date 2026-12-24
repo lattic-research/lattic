@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   async redirects() {
     // Old links: both forms used to live at /join. The mentor form is now on the mentors page.
     return [
+      { source: "/guide", destination: "/what-is-research", permanent: false }, // the page that was here before
       { source: "/join", has: [{ type: "query", key: "tab", value: "mentor" }], destination: "/mentors#apply", permanent: false },
       { source: "/join", missing: [{ type: "query", key: "tab", value: "mentor" }], destination: "/waitlist", permanent: false },
     ];

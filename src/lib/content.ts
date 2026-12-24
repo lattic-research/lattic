@@ -275,6 +275,56 @@ export const FAQS: { q: string; short: string; art: FaqArtKind; a: string[]; cta
   },
 ];
 
+/* ---------- What is research? Every fact has a source; keep it that way. ---------- */
+
+export const RESEARCH_FACTS = [
+  {
+    tag: "Never too young",
+    title: "Twenty-five children aged 8 to 10 published a real study about bees.",
+    text: "The pupils of Blackawton school in England asked how bumblebees choose flowers, ran the experiment and wrote it up. Biology Letters, a journal of the Royal Society, published it in 2010.",
+    source: "Royal Society",
+    href: "https://royalsociety.org/news/2010/uk-primary-school-children-publication/",
+  },
+  {
+    tag: "One good question",
+    title: "A Nobel Prize began with “Why is the sea blue?”",
+    text: "On a sea voyage in 1921, C. V. Raman doubted the usual answer, that the sea just reflects the sky. He checked with a small prism on the ship. The work that followed led to the Raman effect, and the 1930 Nobel Prize in Physics.",
+    source: "American Physical Society",
+    href: "https://aps.org/publications/apsnews/200902/physicshistory.cfm",
+  },
+  {
+    tag: "Silly is allowed",
+    title: "A physicist studied whether cats are liquid.",
+    text: "A liquid takes the shape of its container. So does a cat in a bowl. Marc-Antoine Fardin used real fluid physics to work it through, and won a 2017 Ig Nobel Prize, given for research that makes people laugh, then think.",
+    source: "ENS de Lyon",
+    href: "https://www.ens-lyon.fr/en/node/350483",
+  },
+  {
+    tag: "A school project",
+    title: "A nine-year-old's science fair idea ended up in a medical journal.",
+    text: "Emily Rosa tested healers who said they could feel a person's energy field. Hidden behind a screen, they couldn't tell where her hand was. The Journal of the American Medical Association published it in 1998, when she was 11.",
+    source: "Emily Rosa, Wikipedia",
+    href: "https://en.wikipedia.org/wiki/Emily_Rosa",
+  },
+];
+
+export const MYTHS: { text: string; truth: boolean; why: string }[] = [
+  { text: "You need a lab.", truth: false, why: "Plenty of research uses surveys, public data, old papers or a few lines of code. A laptop is enough to begin." },
+  { text: "Research is only for science students.", truth: false, why: "People research history, money, music, language and sport. If you can ask a question and look for evidence, it counts." },
+  { text: "Good researchers change their minds.", truth: true, why: "Following the evidence, even when it says you were wrong, is the whole job." },
+  { text: "If my idea turns out wrong, I've failed.", truth: false, why: "“No, it doesn't work like that” is a real result. It saves the next person from the same wrong turn." },
+  { text: "Someone already studied my topic, so I'm too late.", truth: false, why: "Try it with a different group, place or year. Checking whether a result holds up is research too." },
+  { text: "If it's published, it's proven.", truth: false, why: "A paper is evidence, not the final word. Others question it, repeat it and sometimes find it was wrong." },
+];
+
+export const MINDSET = [
+  ["Everyone knows that.", "How do we know that?", "Be curious about things people stopped questioning."],
+  ["I'm sure I'm right.", "What would show I'm wrong?", "Look for the answer that hurts your idea, not just the ones that help it."],
+  ["It happened to my friend.", "Does it happen to most people?", "One story is a clue. A pattern needs more than one."],
+  ["This happened, so it caused that.", "Could something else explain it?", "Two things can move together without one causing the other."],
+  ["I don't know.", "I don't know yet.", "Not knowing is where every project starts."],
+];
+
 /* ---------- Mentors ---------- */
 
 export const MENTOR_JOBS = [

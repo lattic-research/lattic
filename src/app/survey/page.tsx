@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { ScrollFx } from "@/components/motion/scroll-fx";
 import {
   Container,
@@ -246,11 +245,7 @@ export default function SurveyPage() {
         </div>
         <Response>
           every session has a hands-on activity, and your mentor gives written
-          feedback on your work. And since you asked for a start guide,{" "}
-          <Link href="/guide" className="text-paper underline decoration-mint/60 underline-offset-4 hover:decoration-mint">
-            we wrote one
-          </Link>
-          .
+          feedback on your work.
         </Response>
       </Section>
 

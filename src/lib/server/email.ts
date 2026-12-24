@@ -66,17 +66,17 @@ export function welcomeMessage(s: { name: string; email: string; grade: string; 
   const invite = `${siteUrl()}/r/${s.referral_code}`;
   const twelve = s.grade === "12" ? "You'll have finished school by April, so we'll also tell you about other ways to join." : "";
   const next = "Applications open in January, and waitlist students apply before the public. Your early link will come by email. If this landed in spam, mark it as safe so you don't miss it.";
-  const guide = `${siteUrl()}/guide`;
+  const about = `${siteUrl()}/what-is-research`;
   const friends = `Invite ${FRIENDS_FOR_PRIORITY} friends and you'll get priority access: you apply before the rest of the waitlist. Invites change when you can apply, not who gets a seat.`;
   return {
     to: s.email,
     subject: `${first}, you've got early access to Lattic`,
-    text: [`Hi ${first},`, "You're in early. Seats in our first cohort are limited.", next, twelve, `Don't want to wait? Our free start guide takes you from an idea to a question you can test: ${guide}`, friends, `Your invite link: ${invite}`, `Your page, with your friend count: ${page}`, "Under 18? Show this email to your parent or guardian.", "Team Lattic", `Didn't sign up? Remove yourself here: ${page}#remove`].filter(Boolean).join("\n\n"),
+    text: [`Hi ${first},`, "You're in early. Seats in our first cohort are limited.", next, twelve, `Don't want to wait? Find out what research really is, and guess the myths: ${about}`, friends, `Your invite link: ${invite}`, `Your page, with your friend count: ${page}`, "Under 18? Show this email to your parent or guardian.", "Team Lattic", `Didn't sign up? Remove yourself here: ${page}#remove`].filter(Boolean).join("\n\n"),
     html: layout(`You're in early, ${first}.`, [
       p("Seats in our first cohort are limited."),
       p(esc(next)),
       twelve ? p(esc(twelve)) : "",
-      p(`Don't want to wait? <a href="${esc(guide)}" style="color:#ffb088">Our free start guide</a> takes you from an idea to a question you can test.`),
+      p(`Don't want to wait? <a href="${esc(about)}" style="color:#ffb088">Find out what research really is</a>, and guess the myths.`),
       p(esc(friends)),
       button(page, "Invite friends"),
       p(`Your link: <a href="${esc(invite)}" style="color:#ffb088">${esc(invite.replace(/^https?:\/\//, ""))}</a>`),
