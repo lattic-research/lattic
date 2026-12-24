@@ -24,6 +24,7 @@ export function SiteFooter() {
             <li><Link className="hover:text-paper" href="/survey">Survey findings</Link></li>
             <li><Link className="hover:text-paper" href="/what-is-research">What is research?</Link></li>
             <li><Link className="hover:text-paper" href="/mentors">For mentors</Link></li>
+            <li><Link className="hover:text-paper" href="/contact">Contact us</Link></li>
             <li><Link className="hover:text-paper" href="/privacy">Privacy Policy</Link></li>
             <li><Link className="hover:text-paper" href="/terms">Terms</Link></li>
             <li><Link className="hover:text-paper" href="/waitlist">Join the waitlist</Link></li>

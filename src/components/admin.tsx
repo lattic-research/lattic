@@ -72,7 +72,7 @@ function SignIn({ onDone }: { onDone: () => void }) {
   );
 }
 
-const TABS = ["Overview", "Students", "Student emails", "Mentors", "Mentor emails", "Activity"] as const;
+const TABS = ["Overview", "Students", "Student emails", "Mentors", "Mentor emails", "Messages", "Activity"] as const;
 
 function Dashboard({ onSignedOut }: { onSignedOut: () => void }) {
   const [tab, setTab] = useState<(typeof TABS)[number]>("Overview");
@@ -98,11 +98,12 @@ function Dashboard({ onSignedOut }: { onSignedOut: () => void }) {
         ))}
       </nav>
       <div className="mt-7">
-        {tab === "Overview" && <Overview call={call} show={show} openMentors={() => setTab("Mentors")} />}
+        {tab === "Overview" && <Overview call={call} show={show} openTab={setTab} />}
         {tab === "Students" && <Students key={JSON.stringify(filters)} call={call} start={filters} />}
         {tab === "Student emails" && <Table key="emails" call={call} name="emails" empty="No emails yet." />}
         {tab === "Mentors" && <Table key="mentors" call={call} name="mentors" empty="No mentor applications yet." actions />}
         {tab === "Mentor emails" && <Table key="mentor-emails" call={call} name="mentor-emails" empty="No mentor emails yet." />}
+        {tab === "Messages" && <Table key="messages" call={call} name="messages" empty="No messages yet." actions />}
         {tab === "Activity" && <Table key="activity" call={call} name="activity" empty="Nothing has happened yet." />}
       </div>
     </div>
@@ -111,7 +112,7 @@ function Dashboard({ onSignedOut }: { onSignedOut: () => void }) {
 
 type Call = (url: string, method?: string, body?: unknown) => Promise<Api>;
 
-function Overview({ call, show, openMentors }: { call: Call; show: (f: Record<string, string>) => void; openMentors: () => void }) {
+function Overview({ call, show, openTab }: { call: Call; show: (f: Record<string, string>) => void; openTab: (t: "Mentors" | "Messages") => void }) {
   const [d, setD] = useState<Api | null>(null);
   const [sending, setSending] = useState("");
   const [round, setRound] = useState(0);
@@ -155,7 +156,7 @@ function Overview({ call, show, openMentors }: { call: Call; show: (f: Record<st
   const stats: [string, number, Record<string, string> | null][] = [
     ["On the waitlist", t.total, {}], ["Joined today", t.today, null], ["Last 7 days", t.week, null], ["Stopped after step 1", t.unfinished, { status: "unfinished" }],
     ["Invited by a friend", t.invited, { status: "invited" }], ["Priority access", t.priority, { status: "priority" }], ["Needs a look", t.flagged, { status: "flagged" }], ["Email bounced", t.bounced, { status: "bounced" }],
-    ["Removed", t.removed, { status: "removed" }], ["Mentor applications", d.mentors as number, null],
+    ["Removed", t.removed, { status: "removed" }], ["Mentor applications", d.mentors as number, null], ["Contact messages", d.messages as number, null],
   ];
   return (
     <div className="grid gap-5">
@@ -176,7 +177,7 @@ function Overview({ call, show, openMentors }: { call: Call; show: (f: Record<st
       <p aria-live="polite" className={cn("text-soft", !sending && "hidden")}>{sending}</p>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
         {stats.map(([label, n, f]) => (
-          <button key={label} type="button" disabled={!f && label !== "Mentor applications"} onClick={() => (f ? show(f) : openMentors())} className={cn(card, "p-4 text-left transition-colors enabled:hover:border-mute")}>
+          <button key={label} type="button" disabled={!f && label !== "Mentor applications" && label !== "Contact messages"} onClick={() => (f ? show(f) : openTab(label === "Contact messages" ? "Messages" : "Mentors"))} className={cn(card, "p-4 text-left transition-colors enabled:hover:border-mute")}>
             <span className="font-display block text-[2rem] leading-none font-medium text-paper tabular-nums">{n}</span>
             <span className="mt-2 block text-[0.88rem] text-mute">{label}</span>
           </button>
@@ -487,7 +488,7 @@ function Table({ call, name, empty, actions = false }: { call: Call; name: strin
             <tbody>{rows.map((r, i) => <tr key={i} className="border-t border-line align-top">{cols.map((c) => <td key={c} className="max-w-[340px] min-w-[110px] px-3.5 py-3 break-words text-soft">{c === "at" || c.endsWith("_at") ? when(r[c]) : say(r[c])}</td>)}{actions && (
               <td className="px-3.5 py-3">
                 <div className="flex w-max flex-col gap-2">
-                  <button type="button" className={btn} onClick={() => void act(String(r.id), "send email")}>Send email again</button>
+                  <button type="button" className={btn} onClick={() => void act(String(r.id), "send email")}>{name === "messages" ? "Email it to us again" : "Send email again"}</button>
                   {sure === r.id ? <button type="button" className={cn(btn, "border-[#ff8a8a] text-[#ff9f9f]")} onClick={() => void act(String(r.id), "delete forever")}>Yes, delete it</button> : <button type="button" className={btn} onClick={() => setSure(String(r.id))}>Delete forever</button>}
                 </div>
               </td>

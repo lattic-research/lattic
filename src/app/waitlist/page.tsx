@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Plus } from "lucide-react";
 import { WaitlistHero } from "@/components/waitlist/waitlist-hero";
 import { Container, H2, Section } from "@/components/primitives";
@@ -50,7 +51,7 @@ export default function WaitlistPage() {
         <Container className="grid gap-10 px-0! md:grid-cols-[1fr_1.6fr] md:gap-16">
           <div>
             <H2>Quick answers.</H2>
-            <p className="mt-4 text-soft">Something else? <a className="text-apricot underline decoration-apricot/40 underline-offset-4 hover:decoration-apricot" href="mailto:research.lattic@gmail.com">Write to us</a>.</p>
+            <p className="mt-4 text-soft">Something else? <Link className="text-apricot underline decoration-apricot/40 underline-offset-4 hover:decoration-apricot" href="/contact">Write to us</Link>.</p>
             <a href="#join" className="mt-8 hidden items-center justify-center rounded-xl bg-apricot px-6 py-4 leading-none font-semibold text-ink transition-colors hover:bg-[#ffc3a3] md:inline-flex">
               Join the waitlist
             </a>

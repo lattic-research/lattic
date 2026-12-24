@@ -15,6 +15,7 @@ const LINKS = [
   { href: "/mentors", label: "Mentors" },
   { href: "/survey", label: "Survey" },
   { href: "/what-is-research", label: "What is research?" },
+  { href: "/contact", label: "Contact" },
 ];
 
 function NavLinks({ pathname }: { pathname: string }) {

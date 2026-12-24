@@ -31,6 +31,7 @@ export const GET = guarded(async () => {
     mentorQuery("SELECT status AS label, count(*)::int AS n FROM lattic.mentor_emails GROUP BY 1 ORDER BY 2 DESC"),
     mentorOne(`SELECT count(DISTINCT lower(m.email))::int AS n ${MENTORS_WAITING}`),
   ]);
+  const messages = await one("SELECT count(*)::int AS n FROM lattic.contact_messages");
   const unsent = await one(`SELECT count(*)::int AS n ${LIVE} AND s.bounced_at IS NULL AND NOT EXISTS (SELECT 1 FROM lattic.emails e WHERE e.student_id=s.id AND e.kind='welcome' AND e.status IN ('sent','delivered','complained','bounced'))`);
-  return json({ ok: true, totals, days, grades, topics, heard, cities, schools, emails, mentors: mentors?.n, mentorEmails, mentorsWaiting: mentorsWaiting?.n, top, unsent: unsent?.n, emailConnected: emailConnected() });
+  return json({ ok: true, totals, days, grades, topics, heard, cities, schools, emails, mentors: mentors?.n, messages: messages?.n, mentorEmails, mentorsWaiting: mentorsWaiting?.n, top, unsent: unsent?.n, emailConnected: emailConnected() });
 });

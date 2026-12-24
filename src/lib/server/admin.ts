@@ -130,6 +130,7 @@ export const TABLES = {
           FROM lattic.mentor_applications m ORDER BY m.created_at DESC`,
   },
   "mentor-emails": { read: mentorQuery, sql: "SELECT e.created_at, e.updated_at, e.kind, e.to_email, e.subject, e.status, e.error, e.provider_id, e.mentor_id, m.name AS mentor FROM lattic.mentor_emails e JOIN lattic.mentor_applications m ON m.id=e.mentor_id ORDER BY e.created_at DESC" },
+  messages: { read: query, sql: "SELECT id, created_at, name, email, who, message, email_status FROM lattic.contact_messages ORDER BY created_at DESC" },
   activity: { read: query, sql: "SELECT l.at, l.action, l.student_id, s.name AS student, l.detail FROM lattic.admin_log l LEFT JOIN lattic.students s ON s.id=l.student_id ORDER BY l.id DESC" },
 } as const;
 

@@ -20,7 +20,7 @@ export function siteUrl(): string {
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-type Message = { to: string; subject: string; text: string; html: string };
+type Message = { replyTo?: string; to: string; subject: string; text: string; html: string };
 type Result = { status: "sent"; id: string } | { status: "failed"; error: string } | { status: "not_connected" };
 
 async function deliver(m: Message, idempotencyKey?: string): Promise<Result> {
@@ -34,7 +34,7 @@ async function deliver(m: Message, idempotencyKey?: string): Promise<Result> {
         "Content-Type": "application/json",
         ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
       },
-      body: JSON.stringify({ from: FROM(), to: [m.to], reply_to: REPLY_TO, subject: m.subject, text: m.text, html: m.html }),
+      body: JSON.stringify({ from: FROM(), to: [m.to], reply_to: m.replyTo ?? REPLY_TO, subject: m.subject, text: m.text, html: m.html }),
     });
     const body = (await res.json().catch(() => ({}))) as { id?: string; message?: string };
     if (res.ok && body.id) return { status: "sent", id: body.id };
@@ -141,6 +141,32 @@ export async function sendMentorReceived(mentorId: string): Promise<string> {
     return r.status;
   } catch (err) {
     console.error("[email] mentor confirmation failed", err);
+    return "failed";
+  }
+}
+
+/** Sends a contact message to the team's inbox. Pressing Reply there writes straight back to the person. Never throws. */
+export async function sendContact(id: string): Promise<string> {
+  try {
+    const row = await one<{ name: string; email: string; who: string; message: string }>("SELECT name, email, who, message FROM lattic.contact_messages WHERE id=$1", [id]);
+    if (!row) return "failed";
+    const m: Message = {
+      to: REPLY_TO,
+      replyTo: row.email,
+      subject: `New website message (${row.who})`, // no name here: subjects stay in the email log after a message is deleted
+      text: [`From: ${row.name} (${row.who})`, `Email: ${row.email}`, row.message, "Reply to this email to answer them."].join("\n\n"),
+      html: layout("New message from the website", [
+        p(`<strong style="color:#f4f1ec">${esc(row.name)}</strong> (${esc(row.who)})<br>${esc(row.email)}`),
+        `<p style="margin:0 0 20px;padding:16px;border:1px solid #2a2e37;border-radius:12px;color:#f4f1ec;white-space:pre-wrap">${esc(row.message)}</p>`,
+        small("Reply to this email to answer them. Someone typed this into the public contact form, so be careful with any links."),
+      ]),
+    };
+    const r = await deliver(m);
+    await query("INSERT INTO lattic.emails (kind, to_email, subject, status, provider_id, error) VALUES ('contact message',$1,$2,$3,$4,$5)", [m.to, m.subject, r.status, r.status === "sent" ? r.id : null, r.status === "failed" ? r.error : null]);
+    await query("UPDATE lattic.contact_messages SET email_status=$2 WHERE id=$1", [id, r.status]);
+    return r.status;
+  } catch (err) {
+    console.error("[email] contact message failed", err);
     return "failed";
   }
 }

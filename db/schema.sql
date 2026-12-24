@@ -83,3 +83,15 @@ CREATE TABLE IF NOT EXISTS lattic.rate_limits (
   count        int NOT NULL DEFAULT 1,
   PRIMARY KEY (key, window_start)
 );
+
+-- Messages from the contact page. Anyone can write, so these aren't tied to a student.
+CREATE TABLE IF NOT EXISTS lattic.contact_messages (
+  id           uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  created_at   timestamptz NOT NULL DEFAULT now(),
+  name         text NOT NULL,
+  email        text NOT NULL,
+  who          text NOT NULL,
+  message      text NOT NULL,
+  email_status text NOT NULL DEFAULT 'not sent'   -- did it also reach the team's inbox?
+);
+CREATE INDEX IF NOT EXISTS contact_created_idx ON lattic.contact_messages (created_at DESC);
