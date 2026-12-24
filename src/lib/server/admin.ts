@@ -1,7 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
-import { one, query } from "./db";
+import { mentorQuery, one, query } from "./db";
 import { json, newSixDigitCode, newToken, sameOrigin, sha256 } from "./security";
 import { emailConnected, sendAdminCode } from "./email";
 
@@ -122,9 +122,19 @@ export function studentFilters(params: URLSearchParams) {
 }
 
 export const TABLES = {
-  emails: "SELECT e.created_at, e.updated_at, e.kind, e.to_email, e.subject, e.status, e.error, e.provider_id, e.student_id, s.name AS student FROM lattic.emails e LEFT JOIN lattic.students s ON s.id=e.student_id ORDER BY e.created_at DESC",
-  mentors: "SELECT id, created_at, name, email, institution, degree, field, hours, profile_url, why FROM lattic.mentor_applications ORDER BY created_at DESC",
-  activity: "SELECT l.at, l.action, l.student_id, s.name AS student, l.detail FROM lattic.admin_log l LEFT JOIN lattic.students s ON s.id=l.student_id ORDER BY l.id DESC",
+  emails: { read: query, sql: "SELECT e.created_at, e.updated_at, e.kind, e.to_email, e.subject, e.status, e.error, e.provider_id, e.student_id, s.name AS student FROM lattic.emails e LEFT JOIN lattic.students s ON s.id=e.student_id ORDER BY e.created_at DESC" },
+  mentors: {
+    read: mentorQuery,
+    sql: `SELECT m.id, m.created_at, m.name, m.email, m.institution, m.degree, m.field, m.hours, m.profile_url, m.why, m.commit_text AS agreed_to, m.bounced_at,
+          (SELECT e.status FROM lattic.mentor_emails e WHERE lower(e.to_email)=lower(m.email) ORDER BY e.created_at DESC LIMIT 1) AS email_status
+          FROM lattic.mentor_applications m ORDER BY m.created_at DESC`,
+  },
+  "mentor-emails": { read: mentorQuery, sql: "SELECT e.created_at, e.updated_at, e.kind, e.to_email, e.subject, e.status, e.error, e.provider_id, e.mentor_id, m.name AS mentor FROM lattic.mentor_emails e JOIN lattic.mentor_applications m ON m.id=e.mentor_id ORDER BY e.created_at DESC" },
+  activity: { read: query, sql: "SELECT l.at, l.action, l.student_id, s.name AS student, l.detail FROM lattic.admin_log l LEFT JOIN lattic.students s ON s.id=l.student_id ORDER BY l.id DESC" },
 } as const;
+
+/** Mentors who never got their confirmation email. */
+export const MENTORS_WAITING = `FROM lattic.mentor_applications m WHERE m.bounced_at IS NULL
+  AND NOT EXISTS (SELECT 1 FROM lattic.mentor_emails e WHERE lower(e.to_email)=lower(m.email) AND e.status IN ('sent','delivered','complained','bounced'))`;
 export type TableName = keyof typeof TABLES;
 export const isTable = (n: string): n is TableName => Object.hasOwn(TABLES, n);

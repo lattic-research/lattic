@@ -26,7 +26,7 @@ export default function Home() {
             "@context": "https://schema.org",
             "@graph": [
               { "@type": "Organization", name: "Lattic", url: siteUrl(), email: "research.lattic@gmail.com" },
-              { "@type": "FAQPage", mainEntity: FAQS.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a.join(" ") } })) },
+              { "@type": "FAQPage", mainEntity: FAQS.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a.join(" ") || f.short } })) },
             ],
           }).replace(/</g, "\\u003c"),
         }}
@@ -171,7 +171,7 @@ export default function Home() {
             <Lede>It takes about 1 to 1.5 hours a week. You give your pod written feedback, sign off their questions and teach one session you choose, with a ready-made kit.</Lede>
           </div>
           <div className="flex flex-wrap gap-3 max-sm:gap-2.5 max-sm:[&_a]:px-4 md:justify-end">
-            <ButtonLink href="/mentors#apply">Apply to mentor</ButtonLink>
+            <ButtonLink href="/mentors#apply">Become a mentor</ButtonLink>
             <ButtonLink href="/mentors" variant="quiet">
               What it involves
             </ButtonLink>

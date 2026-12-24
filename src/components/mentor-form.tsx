@@ -1,23 +1,31 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { CircleCheck } from "lucide-react";
-import { DEGREE_STAGES, fieldErrors, HOURS, mentorSchema } from "@/lib/join-schema";
+import { COMMIT_TEXT, DEGREE_STAGES, fieldErrors, HOURS, mentorSchema } from "@/lib/join-schema";
 import { control, ErrorText, Field, FormAlert, Honeypot, invalid, Row, Select, Submit } from "@/components/form-fields";
+import { earlyValues, useEarlySubmit } from "@/lib/early";
 import { cn } from "@/lib/utils";
 import { send, type Errors } from "./waitlist/client";
 
 const EMPTY = { name: "", email: "", institution: "", degree: "", field: "", hours: "1", profileUrl: "", why: "", commit: false };
 
+/** Rendered on the server as an empty form, then remounted once in the browser with anything typed while it was loading. */
 export function MentorForm() {
-  const [d, setD] = useState(EMPTY);
+  const inBrowser = useSyncExternalStore(() => () => {}, () => true, () => false);
+  return <MentorFields key={inBrowser ? "browser" : "server"} inBrowser={inBrowser} />;
+}
+
+function MentorFields({ inBrowser }: { inBrowser: boolean }) {
+  const [d, setD] = useState(() => (inBrowser ? { ...EMPTY, ...earlyValues(EMPTY) } : EMPTY));
   const [website, setWebsite] = useState("");
   const [errors, setErrors] = useState<Errors>({});
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState("");
   const form = useRef<HTMLFormElement>(null);
   const sending = useRef(false);
+  useEarlySubmit(form, inBrowser);
 
   const set = (k: keyof typeof EMPTY, v: string | boolean) => {
     setD((o) => ({ ...o, [k]: v }));
@@ -49,10 +57,10 @@ export function MentorForm() {
         <div role="status" className="py-4">
           <CircleCheck className="text-mint" size={36} strokeWidth={1.8} aria-hidden="true" />
           <h2 className="font-display mt-4 text-[2rem] leading-tight font-medium">Application received.</h2>
-          <p className="mt-3 max-w-[48ch] text-soft">Thanks for offering your time. A real person will read it, and we&apos;ll write to {done}.</p>
+          <p className="mt-3 max-w-[48ch] text-soft">Thanks for offering your time. A real person will read it, and we&apos;ll write to <strong className="font-semibold break-words text-paper">{done}</strong>. We&apos;ve sent a confirmation there too. Can&apos;t see it? Check spam.</p>
         </div>
       ) : (
-        <form ref={form} noValidate onSubmit={submit}>
+        <form ref={form} data-early="" noValidate onSubmit={submit}>
           <Honeypot value={website} onChange={setWebsite} />
           <FormAlert>{errors.form}</FormAlert>
           <Row>
@@ -81,7 +89,7 @@ export function MentorForm() {
           <div className="mb-4">
             <label className="flex items-start gap-3 text-[0.95rem] text-soft">
               <input id="commit" type="checkbox" checked={d.commit} onChange={(e) => set("commit", e.target.checked)} className="mt-1 size-[19px] shrink-0 accent-apricot" {...invalid(errors.commit, "commit")} />
-              I can give about 1 to 1.5 hours a week for the 8-week cohort.
+              {COMMIT_TEXT}
             </label>
             <div className="mt-1 ml-[31px]"><ErrorText id="commit">{errors.commit}</ErrorText></div>
           </div>

@@ -1,5 +1,5 @@
-import { guarded } from "@/lib/server/admin";
-import { one, query } from "@/lib/server/db";
+import { MENTORS_WAITING, guarded } from "@/lib/server/admin";
+import { mentorOne, mentorQuery, one, query } from "@/lib/server/db";
 import { json } from "@/lib/server/security";
 import { emailConnected } from "@/lib/server/email";
 
@@ -24,9 +24,13 @@ export const GET = guarded(async () => {
     places("city"),
     places("school"),
     query("SELECT status AS label, count(*)::int AS n FROM lattic.emails WHERE kind='welcome' GROUP BY 1 ORDER BY 2 DESC"),
-    one("SELECT count(*)::int AS n FROM lattic.mentor_applications"),
+    mentorOne("SELECT count(*)::int AS n FROM lattic.mentor_applications"),
     query(`SELECT r.id, r.name, r.referral_code, count(*)::int AS n FROM lattic.students f JOIN lattic.students r ON r.id=f.referred_by WHERE f.removed_at IS NULL AND f.bounced_at IS NULL AND r.removed_at IS NULL GROUP BY 1,2,3 ORDER BY 4 DESC, 2 LIMIT 20`),
   ]);
+  const [mentorEmails, mentorsWaiting] = await Promise.all([
+    mentorQuery("SELECT status AS label, count(*)::int AS n FROM lattic.mentor_emails GROUP BY 1 ORDER BY 2 DESC"),
+    mentorOne(`SELECT count(DISTINCT lower(m.email))::int AS n ${MENTORS_WAITING}`),
+  ]);
   const unsent = await one(`SELECT count(*)::int AS n ${LIVE} AND s.bounced_at IS NULL AND NOT EXISTS (SELECT 1 FROM lattic.emails e WHERE e.student_id=s.id AND e.kind='welcome' AND e.status IN ('sent','delivered','complained','bounced'))`);
-  return json({ ok: true, totals, days, grades, topics, heard, cities, schools, emails, mentors: mentors?.n, top, unsent: unsent?.n, emailConnected: emailConnected() });
+  return json({ ok: true, totals, days, grades, topics, heard, cities, schools, emails, mentors: mentors?.n, mentorEmails, mentorsWaiting: mentorsWaiting?.n, top, unsent: unsent?.n, emailConnected: emailConnected() });
 });

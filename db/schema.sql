@@ -1,4 +1,4 @@
--- Lattic database. Safe to run again and again: it only adds what is missing and never deletes anything.
+-- Lattic's student database (mentors have their own, in mentors.sql). Safe to run again and again: it only adds what is missing and never deletes anything.
 -- Everything lives in its own private schema, so Neon's Data API and Auth roles cannot reach it.
 CREATE SCHEMA IF NOT EXISTS lattic;
 REVOKE ALL ON SCHEMA lattic FROM PUBLIC;
@@ -42,19 +42,6 @@ CREATE TABLE IF NOT EXISTS lattic.students (
 );
 CREATE INDEX IF NOT EXISTS students_created_idx ON lattic.students (created_at DESC);
 CREATE INDEX IF NOT EXISTS students_referred_idx ON lattic.students (referred_by);
-
-CREATE TABLE IF NOT EXISTS lattic.mentor_applications (
-  id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  created_at  timestamptz NOT NULL DEFAULT now(),
-  name        text NOT NULL,
-  email       text NOT NULL,
-  institution text NOT NULL,
-  degree      text NOT NULL,
-  field       text NOT NULL,
-  hours       text NOT NULL,
-  profile_url text,
-  why         text NOT NULL
-);
 
 CREATE TABLE IF NOT EXISTS lattic.emails (
   id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),

@@ -5,6 +5,7 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { BackButton } from "@/components/back-button";
 import { siteUrl } from "@/lib/server/email";
+import { EARLY_SCRIPT } from "@/lib/early-script";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -42,6 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Skip to content
         </a>
+        <script dangerouslySetInnerHTML={{ __html: EARLY_SCRIPT }} />
         {/* Skip the opening animation if they've seen it this visit, or came for a particular section. Runs before anything shows. */}
         <script dangerouslySetInnerHTML={{ __html: `try{if(sessionStorage.getItem("lattic-intro")||location.hash)document.documentElement.dataset.introSeen="1"}catch(e){}` }} />
         <noscript>

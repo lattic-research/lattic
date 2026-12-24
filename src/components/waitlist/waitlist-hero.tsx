@@ -8,6 +8,7 @@ import { cleanCode, CODE_PATTERN, fieldErrors, GRADES, gradeLabel, HEARD_FROM, M
 import { control, ErrorText, Field, FormAlert, Honeypot, invalid, Row, Select, Submit } from "@/components/form-fields";
 import { Container, Dot } from "@/components/primitives";
 import { HeroLight } from "@/components/hero-light";
+import { earlyValues, useEarlySubmit } from "@/lib/early";
 import { cn } from "@/lib/utils";
 import { CountryPicker } from "./country-picker";
 import { useStudent } from "./invite-panel";
@@ -24,9 +25,9 @@ function readDraft(): Draft {
   try {
     const saved = JSON.parse(store.get("session", DRAFT_KEY) ?? "{}") as Partial<Draft>;
     // Consent is always asked for again.
-    return { ...EMPTY, ...saved, topics: Array.isArray(saved.topics) ? saved.topics : [], consent: false };
+    return { ...EMPTY, ...saved, topics: Array.isArray(saved.topics) ? saved.topics : [], consent: false, ...earlyValues(EMPTY) };
   } catch {
-    return EMPTY;
+    return { ...EMPTY, ...earlyValues(EMPTY) };
   }
 }
 
@@ -65,6 +66,8 @@ function Hero({ countries, inBrowser }: { countries: Country[]; inBrowser: boole
   const [already, setAlready] = useState<{ email: string; emailed: boolean } | null>(null);
   const [fresh, setFresh] = useState(false); // joined during this visit
   const [finishing, setFinishing] = useState(false); // step 2 is saved, the next screen is on its way
+  const formOne = useRef<HTMLFormElement>(null);
+  useEarlySubmit(formOne, inBrowser);
   const card = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
 
@@ -254,7 +257,7 @@ function Hero({ countries, inBrowser }: { countries: Country[]; inBrowser: boole
           )}
 
           {view === "one" && (
-            <form noValidate onSubmit={submitOne} aria-labelledby="step-title">
+            <form ref={formOne} data-early="" noValidate onSubmit={submitOne} aria-labelledby="step-title">
               <Honeypot value={website} onChange={setWebsite} />
               <h2 id="step-title" ref={heading} tabIndex={-1} className="font-display text-[1.9rem] leading-tight font-medium outline-none">Join the waitlist</h2>
               <p className="mt-1.5 mb-6 text-mute">Two short steps. No account needed.</p>

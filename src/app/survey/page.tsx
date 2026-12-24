@@ -20,7 +20,7 @@ import {
   Calculator,
   ShieldCheck,
 } from "lucide-react";
-import { CHARTS, KEY_NUMBERS, SURVEY_LIMITS } from "@/lib/content";
+import { CHARTS, KEY_NUMBERS } from "@/lib/content";
 
 const METHOD = [
   {
@@ -81,11 +81,8 @@ export default function SurveyPage() {
               </h1>
               <p className="mt-6 max-w-[60ch] text-[1.15rem] text-[#cfd0d4]">
                 Before designing Lattic, we asked students in Grades 9 to 12
-                where they get stuck with research. It was a small survey, and{" "}
-                <a href="#limits" className="text-apricot underline decoration-apricot/40 underline-offset-4 hover:decoration-apricot">
-                  here&apos;s what it can&apos;t tell you
-                </a>
-                .
+                where they get stuck with research. Every part of
+                the program answers something they said.
               </p>
             </div>
             <SurveyField />
@@ -255,23 +252,6 @@ export default function SurveyPage() {
           </Link>
           .
         </Response>
-      </Section>
-
-      <Section id="limits">
-        <div className="grid gap-10 md:grid-cols-[1fr_1.6fr] md:gap-16">
-          <div>
-            <H2>What this survey can&apos;t tell you.</H2>
-            <p data-up className="mt-4 max-w-[36ch] text-mute">Good research says where it&apos;s weak. Here&apos;s where ours is.</p>
-          </div>
-          <dl className="divide-y divide-line border-y border-line">
-            {SURVEY_LIMITS.map(([t, d]) => (
-              <div key={t} className="grid gap-1 py-5 sm:grid-cols-[13rem_1fr] sm:gap-6">
-                <dt className="font-medium text-paper">{t}</dt>
-                <dd className="text-soft">{d}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
       </Section>
 
       <Section id="method">

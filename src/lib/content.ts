@@ -2,7 +2,7 @@
  * All site copy and survey numbers live here.
  *
  * Survey rules (from the team's brief): percentages only, worded as "students we surveyed". Never publish how many
- * students answered, and never call it a national survey. Its limits are printed on the survey page.
+ * students answered, and never call it a national survey.
  */
 
 /* ---------- Survey headline numbers ---------- */
@@ -19,14 +19,6 @@ export const KEY_NUMBERS = [
 /* ---------- Home: the problem, in three numbers ---------- */
 
 export const PROBLEM_NUMBERS = [KEY_NUMBERS[0], KEY_NUMBERS[2], KEY_NUMBERS[3]];
-
-/* ---------- Survey limits, said out loud ---------- */
-
-export const SURVEY_LIMITS = [
-  ["It's small", "These are the answers of the students we reached, not of every student."],
-  ["Students chose to answer", "People who already care about research may have been more likely to reply."],
-  ["Mostly one city", "Most responses came from one city. The numbers describe these students, not all of India."],
-];
 
 /* ---------- Survey dot picture: about one dot for every 1% of the students surveyed ---------- */
 
@@ -185,9 +177,9 @@ export const WEEKS = [
 
 export const OUTPUTS = ["A locked question", "A study proposal", "A real dataset", "Figures", "A written draft", "A 5-minute talk"];
 
-/* ---------- Home FAQ. Things the team hasn't decided yet say so. ---------- */
+/* ---------- Home FAQ. An empty `a` means the short answer is the whole answer. ---------- */
 
-export type FaqArtKind = "who" | "lab" | "week" | "time" | "mentors" | "free" | "seats" | "when" | "finish" | "independent" | "parents";
+export type FaqArtKind = "who" | "lab" | "week" | "time" | "mentors" | "free" | "seats" | "when" | "finish" | "independent";
 
 export const FAQS: { q: string; short: string; art: FaqArtKind; a: string[]; cta: { label: string; href: string } }[] = [
   {
@@ -242,16 +234,16 @@ export const FAQS: { q: string; short: string; art: FaqArtKind; a: string[]; cta
   },
   {
     q: "Is it free?",
-    short: "Yes, the first cohort is.",
+    short: "Yes.",
     art: "free",
-    a: ["The first cohort is completely free."],
+    a: [],
     cta: { label: "Join", href: "/waitlist" },
   },
   {
     q: "How many seats are there?",
-    short: "Limited. We'll share the number.",
+    short: "Limited.",
     art: "seats",
-    a: ["Seats in the first cohort are limited, and we haven't announced the number yet. People on the waitlist hear first when applications open in January."],
+    a: [],
     cta: { label: "Join", href: "/waitlist" },
   },
   {
@@ -280,16 +272,6 @@ export const FAQS: { q: string; short: string; art: FaqArtKind; a: string[]; cta
     art: "independent",
     a: ["Lattic is independent. It was started by a student, it's run by students, and it isn't affiliated with any university."],
     cta: { label: "Meet the founder", href: "/founder" },
-  },
-  {
-    q: "Do my parents need to agree?",
-    short: "Yes, if you're under 18.",
-    art: "parents",
-    a: [
-      "Ask them before you join the waitlist. Before you get a seat, we'll ask a parent or guardian to agree.",
-      "We never sell your details or share them with advertisers.",
-    ],
-    cta: { label: "Read the privacy page", href: "/privacy" },
   },
 ];
 

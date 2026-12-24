@@ -6,8 +6,8 @@ import { gsap, ScrollTrigger, useGSAP, prefersReducedMotion } from "@/lib/motion
 const ITEMS = [
   { text: "No lab needed", tone: "#FFB088" },
   { text: "Real data", tone: "#93CDB6" },
-  { text: "A mentor for all 8 weeks", tone: "#E6D3A8" },
-  { text: "Grades 9 to 12", tone: "#FFB088" },
+  { text: "A mentor", tone: "#E6D3A8" },
+  { text: "Written feedback", tone: "#FFB088" },
   { text: "Demo Day in week 8", tone: "#93CDB6" },
   { text: "Starts April 2027", tone: "#E6D3A8" },
 ];

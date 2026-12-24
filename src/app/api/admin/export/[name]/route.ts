@@ -16,7 +16,7 @@ export const GET = guarded<{ params: Promise<{ name: string }> }>(async (request
   if (name === "students") {
     const { where, values, order } = studentFilters(new URL(request.url).searchParams);
     rows = await query(`${STUDENT_SELECT} ${where} ${order}`, values);
-  } else if (isTable(name)) rows = await query(TABLES[name]);
+  } else if (isTable(name)) rows = await TABLES[name].read(TABLES[name].sql);
   else return json({ ok: false, error: "No such list." }, 404);
   await log(`downloaded ${name}`, null, { rows: rows.length });
   const cols = rows.length ? Object.keys(rows[0]) : ["empty"];

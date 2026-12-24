@@ -1,0 +1,2 @@
+/** Runs before anything else on the page. See lib/early.ts for why. */
+export const EARLY_SCRIPT = `(function(){var e=window.latticEarly={v:{},sent:false,done:false};function m(t){return !e.done&&t&&t.closest&&t.closest("form[data-early]")}function k(x){var t=x.target;if(m(t)&&t.id)e.v[t.id]=t.type==="checkbox"?t.checked:t.value}document.addEventListener("input",k,true);document.addEventListener("change",k,true);document.addEventListener("submit",function(x){if(m(x.target)){x.preventDefault();e.sent=true}},true)})();`;

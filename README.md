@@ -39,13 +39,14 @@ npm run build    # production build
 
 ## Database
 
-Postgres (Neon). Tables are in `db/schema.sql`, in a private schema called `lattic`. Every Vercel build creates anything missing first (`vercel-build` in `package.json`). It never deletes data. On your own computer: put `DATABASE_URL` in `.env.local`, then run `node --env-file=.env.local scripts/migrate.mjs`.
+Two Postgres (Neon) databases, so student and mentor details stay apart. Students: the one in `DATABASE_URL` (`db/schema.sql`). Mentors: `lattic_mentors` on the same server (`db/mentors.sql`), created by the first build. Both use a private schema called `lattic`. Every Vercel build creates anything missing first (`vercel-build` in `package.json`). It never deletes data, but it does move any old mentor applications out of the student database. On your own computer: put `DATABASE_URL` in `.env.local`, then run `node --env-file=.env.local scripts/migrate.mjs`.
 
 ## Settings (Vercel → Settings → Environment Variables)
 
 | Name | What it does |
 | --- | --- |
 | `DATABASE_URL` | Added by Neon |
+| `MENTOR_DATABASE_URL` | Optional. Only if the mentor database should live on another server |
 | `RESEND_API_KEY` | Turns emails on. Without it, sign-ups save, no emails go out and admin sign-in is off |
 | `EMAIL_FROM` | Sender, such as `Lattic <hello@yourdomain>` |
 | `RESEND_WEBHOOK_SECRET` | Lets bounced addresses stop counting. Webhook address: `/api/webhooks/resend` |

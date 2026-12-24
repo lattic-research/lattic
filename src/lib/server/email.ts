@@ -1,5 +1,5 @@
 import "server-only";
-import { one, query } from "./db";
+import { mentorOne, mentorQuery, one, query } from "./db";
 import { FRIENDS_FOR_PRIORITY, firstName } from "@/lib/waitlist";
 
 /**
@@ -102,6 +102,45 @@ export async function sendWelcome(studentId: string): Promise<string> {
     return r.status;
   } catch (err) {
     console.error("[email] welcome failed", err);
+    return "failed";
+  }
+}
+
+type MentorRow = { name: string; email: string; institution: string; degree: string; field: string; hours: string };
+
+export function mentorReceivedMessage(m: MentorRow): Message {
+  const first = firstName(m.name);
+  const role = "If you join us, you'll mentor one small pod: written feedback every week, a sign-off on their questions in week 3, and one session you choose to teach. We give you a session kit, and there's an orientation before the cohort starts in April 2027.";
+  const next = "A real person will read your application, and we'll write to you at this address. There's nothing you need to do now.";
+  const sent: [string, string][] = [["Institution", m.institution], ["Stage", m.degree], ["Field", m.field], ["Hours a week", m.hours]];
+  const page = `${siteUrl()}/mentors`;
+  return {
+    to: m.email,
+    subject: `${first}, we got your mentor application`,
+    text: [`Hi ${first},`, "Thanks for offering to mentor with Lattic. Your application is in.", next, `What you told us:\n${sent.map(([k, v]) => `${k}: ${v}`).join("\n")}`, role, `More about mentoring: ${page}`, "Something wrong, or changed your mind? Just reply to this email.", "Team Lattic"].join("\n\n"),
+    html: layout(`Thanks for applying, ${first}.`, [
+      p("Your mentor application is in."),
+      p(esc(next)),
+      `<table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 20px;width:100%;border-top:1px solid #2a2e37">${sent.map(([k, v]) => `<tr><td style="padding:10px 16px 10px 0;border-bottom:1px solid #2a2e37;font-size:14px;color:#a4a7af;white-space:nowrap;vertical-align:top">${esc(k)}</td><td style="padding:10px 0;border-bottom:1px solid #2a2e37;font-size:14px;color:#f4f1ec">${esc(v)}</td></tr>`).join("")}</table>`,
+      p(esc(role)),
+      button(page, "What mentors do"),
+      small("Something wrong, changed your mind, or didn't apply? Just reply to this email."),
+    ]),
+  };
+}
+
+/** Confirms a mentor application and records exactly what happened. Never throws. */
+export async function sendMentorReceived(mentorId: string): Promise<string> {
+  try {
+    const row = await mentorOne<MentorRow>("SELECT name, email, institution, degree, field, hours FROM lattic.mentor_applications WHERE id=$1", [mentorId]);
+    if (!row) return "failed";
+    const m = mentorReceivedMessage(row);
+    const e = await mentorOne<{ id: string }>("INSERT INTO lattic.mentor_emails (mentor_id, kind, to_email, subject, status) VALUES ($1,'application received',$2,$3,'sending') RETURNING id", [mentorId, m.to, m.subject]);
+    const r = await deliver(m, e!.id);
+    await mentorQuery("UPDATE lattic.mentor_emails SET status=$2, provider_id=$3, error=$4, updated_at=now() WHERE id=$1", [e!.id, r.status, r.status === "sent" ? r.id : null, r.status === "failed" ? r.error : null]);
+    return r.status;
+  } catch (err) {
+    console.error("[email] mentor confirmation failed", err);
     return "failed";
   }
 }

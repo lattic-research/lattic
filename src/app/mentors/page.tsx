@@ -28,7 +28,7 @@ export default function MentorsPage() {
               8 weeks, about 1 to 1.5 hours a week, starting April 2027.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <ButtonLink href="#apply">Apply to mentor</ButtonLink>
+              <ButtonLink href="#apply">Become a mentor</ButtonLink>
               <ButtonLink href="#role" variant="quiet">What you&apos;d do</ButtonLink>
             </div>
           </div>
@@ -76,7 +76,7 @@ export default function MentorsPage() {
       <Section id="apply">
         <div className="grid items-start gap-10 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
           <div className="md:sticky md:top-28">
-            <H2>Apply to mentor.</H2>
+            <H2>Become a mentor.</H2>
             <p className="mt-4 max-w-[40ch] text-soft">Tell us what you study and why you&apos;d like to mentor.</p>
             <p className="mt-4 max-w-[40ch] text-[0.95rem] text-mute">The weekly time is our best estimate, and we&apos;re still confirming it.</p>
           </div>

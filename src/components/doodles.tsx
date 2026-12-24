@@ -270,11 +270,4 @@ const ART: Record<FaqArtKind, ReactNode> = {
       })}
     </g>
   ),
-  // A shield with a tick: parent consent.
-  parents: (
-    <g>
-      <path d="M100 40l48 18v36c0 30-20 52-48 64-28-12-48-34-48-64V58z" fill="none" stroke={M} strokeWidth="6" strokeLinejoin="round" />
-      <path className="dd-draw" pathLength={1} d="M78 100l15 15 30-32" fill="none" stroke={A} strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
-    </g>
-  ),
 };

@@ -19,13 +19,12 @@ const EXAMPLES = [
 ];
 
 const ANSWERS = [
-  ["Is it free?", "Yes. The first cohort is completely free."],
+  ["Is it free?", "Yes."],
   ["Do I need experience?", "No. Bring a question you're curious about, and you'll learn the rest as you go."],
   ["Do I need a lab?", "No. Every project works from home: a survey, public data, a short literature review or simple code."],
   ["How are seats chosen?", "From applications, which open in January. Inviting friends lets you apply earlier, but it doesn't get you a seat."],
   ["What happens after I join?", "You'll get your own page and invite link now. Applications open in January, and you'll hear before the public does."],
   ["When does it start?", "The first cohort starts in April 2027 and runs for 8 weeks. We'll share the exact date once it's set."],
-  ["I'm a parent. What should I know?", "Lattic is run by students and isn't part of any university. Joining the waitlist is free and isn't a commitment. Before any student under 18 gets a seat, we'll ask a parent or guardian to agree. Write to us any time at research.lattic@gmail.com."],
 ];
 
 export default function WaitlistPage() {

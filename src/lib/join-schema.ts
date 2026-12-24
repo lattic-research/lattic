@@ -6,6 +6,9 @@ export { fieldErrors };
 export const DEGREE_STAGES = ["Undergraduate", "Master's", "Other"] as const;
 export const HOURS = ["1", "1.5", "2 or more"] as const;
 
+/** The words beside the tick box. Saved with each application, so there is a record of what they agreed to. */
+export const COMMIT_TEXT = "I can give about 1 to 1.5 hours a week for the 8-week cohort.";
+
 export const mentorSchema = z.object({
   name: z.string({ error: "Enter your full name." }).trim().min(2, "Enter your full name.").max(120),
   email: emailSchema,

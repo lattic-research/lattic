@@ -151,7 +151,7 @@ export default function ExpandableCardDemo() {
                     {active.cta.label}
                   </MotionLink>
                 </div>
-                <div className="relative px-4 pt-1 pb-6 sm:px-5">
+                {active.a.length > 0 && <div className="relative px-4 pt-1 pb-6 sm:px-5">
                   <motion.div
                     layout
                     initial={{ opacity: 0 }}
@@ -161,7 +161,7 @@ export default function ExpandableCardDemo() {
                   >
                     {active.a.map((t) => <p key={t}>{t}</p>)}
                   </motion.div>
-                </div>
+                </div>}
               </div>
             </motion.div>
           </div>

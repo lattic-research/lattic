@@ -72,7 +72,7 @@ function SignIn({ onDone }: { onDone: () => void }) {
   );
 }
 
-const TABS = ["Overview", "Students", "Emails", "Mentors", "Activity"] as const;
+const TABS = ["Overview", "Students", "Student emails", "Mentors", "Mentor emails", "Activity"] as const;
 
 function Dashboard({ onSignedOut }: { onSignedOut: () => void }) {
   const [tab, setTab] = useState<(typeof TABS)[number]>("Overview");
@@ -98,10 +98,11 @@ function Dashboard({ onSignedOut }: { onSignedOut: () => void }) {
         ))}
       </nav>
       <div className="mt-7">
-        {tab === "Overview" && <Overview call={call} show={show} />}
+        {tab === "Overview" && <Overview call={call} show={show} openMentors={() => setTab("Mentors")} />}
         {tab === "Students" && <Students key={JSON.stringify(filters)} call={call} start={filters} />}
-        {tab === "Emails" && <Table key="emails" call={call} name="emails" empty="No emails yet." />}
-        {tab === "Mentors" && <Table key="mentors" call={call} name="mentors" empty="No mentor applications yet." />}
+        {tab === "Student emails" && <Table key="emails" call={call} name="emails" empty="No emails yet." />}
+        {tab === "Mentors" && <Table key="mentors" call={call} name="mentors" empty="No mentor applications yet." actions />}
+        {tab === "Mentor emails" && <Table key="mentor-emails" call={call} name="mentor-emails" empty="No mentor emails yet." />}
         {tab === "Activity" && <Table key="activity" call={call} name="activity" empty="Nothing has happened yet." />}
       </div>
     </div>
@@ -110,7 +111,7 @@ function Dashboard({ onSignedOut }: { onSignedOut: () => void }) {
 
 type Call = (url: string, method?: string, body?: unknown) => Promise<Api>;
 
-function Overview({ call, show }: { call: Call; show: (f: Record<string, string>) => void }) {
+function Overview({ call, show, openMentors }: { call: Call; show: (f: Record<string, string>) => void; openMentors: () => void }) {
   const [d, setD] = useState<Api | null>(null);
   const [sending, setSending] = useState("");
   const [round, setRound] = useState(0);
@@ -131,11 +132,12 @@ function Overview({ call, show }: { call: Call; show: (f: Record<string, string>
   const days = d.days as { day: string; n: number }[];
   const max = Math.max(1, ...days.map((x) => x.n));
   const unsent = d.unsent as number;
-  const sendAll = async () => {
+  const mentorsWaiting = d.mentorsWaiting as number;
+  const sendAll = async (who: "students" | "mentors") => {
     let since: string | undefined, sent = 0, failed = 0;
     for (;;) {
       setSending(`Sending… ${sent} sent`);
-      const r: Api = await call("/api/admin/send-welcome", "POST", { since });
+      const r: Api = await call("/api/admin/send-welcome", "POST", { since, who });
       if (!r.ok) {
         setSending(r.error ?? "Stopped.");
         break;
@@ -144,7 +146,7 @@ function Overview({ call, show }: { call: Call; show: (f: Record<string, string>
       failed += r.failed as number;
       since = r.since as string;
       if (!r.more) {
-        setSending(`${sent} sent${failed ? `, ${failed} failed. See the Emails tab.` : "."}`);
+        setSending(`${sent} sent${failed ? `, ${failed} failed. See the ${who === "mentors" ? "Mentor" : "Student"} emails tab.` : "."}`);
         break;
       }
     }
@@ -162,13 +164,19 @@ function Overview({ call, show }: { call: Call; show: (f: Record<string, string>
           <p className="max-w-[62ch] text-soft">
             {!d.emailConnected ? <><strong className="text-paper">Email isn&apos;t connected yet.</strong> Sign-ups are saving. {unsent} students are waiting for their welcome email, and you can send them all from here once it&apos;s connected.</> : <><strong className="text-paper">{unsent} students</strong> haven&apos;t had their welcome email.</>}
           </p>
-          {Boolean(d.emailConnected) && <button type="button" className={btn} aria-disabled={sending.startsWith("Sending")} onClick={() => !sending.startsWith("Sending") && void sendAll()}>Send them now</button>}
+          {Boolean(d.emailConnected) && <button type="button" className={btn} aria-disabled={sending.startsWith("Sending")} onClick={() => !sending.startsWith("Sending") && void sendAll("students")}>Send them now</button>}
+        </div>
+      )}
+      {Boolean(d.emailConnected) && mentorsWaiting > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[16px] border border-sand/35 bg-sand/[0.07] p-5">
+          <p className="text-soft"><strong className="text-paper">{mentorsWaiting} {mentorsWaiting === 1 ? "mentor" : "mentors"}</strong> {mentorsWaiting === 1 ? "hasn't" : "haven't"} had a confirmation email.</p>
+          <button type="button" className={btn} aria-disabled={sending.startsWith("Sending")} onClick={() => !sending.startsWith("Sending") && void sendAll("mentors")}>Send to mentors</button>
         </div>
       )}
       <p aria-live="polite" className={cn("text-soft", !sending && "hidden")}>{sending}</p>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
         {stats.map(([label, n, f]) => (
-          <button key={label} type="button" disabled={!f} onClick={() => f && show(f)} className={cn(card, "p-4 text-left transition-colors enabled:hover:border-mute")}>
+          <button key={label} type="button" disabled={!f && label !== "Mentor applications"} onClick={() => (f ? show(f) : openMentors())} className={cn(card, "p-4 text-left transition-colors enabled:hover:border-mute")}>
             <span className="font-display block text-[2rem] leading-none font-medium text-paper tabular-nums">{n}</span>
             <span className="mt-2 block text-[0.88rem] text-mute">{label}</span>
           </button>
@@ -187,7 +195,8 @@ function Overview({ call, show }: { call: Call; show: (f: Record<string, string>
         <Bars title="How they heard" rows={d.heard as Count[]} onPick={(l) => show(l === "Not answered yet" ? { status: "unfinished" } : { heard: l })} />
         <Bars title="City" rows={d.cities as Count[]} onPick={(l) => show({ city: l })} />
         <Bars title="School" rows={d.schools as Count[]} onPick={(l) => show({ school: l })} />
-        <Bars title="Welcome emails" rows={d.emails as Count[]} />
+        <Bars title="Student welcome emails" rows={d.emails as Count[]} />
+        <Bars title="Mentor confirmation emails" rows={d.mentorEmails as Count[]} />
         <Bars title="Most friends invited" rows={(d.top as { name: string; n: number; referral_code: string }[]).map((x) => ({ label: `${x.name} (${x.referral_code})`, n: x.n }))} onPick={(l) => show({ q: l.match(/\((\w+)\)$/)?.[1] ?? l })} />
       </div>
     </div>
@@ -441,7 +450,17 @@ function Sub({ title, children }: { title: string; children: React.ReactNode[] }
 }
 
 /** Emails, mentor applications and activity: every column, straight from the database. */
-function Table({ call, name, empty }: { call: Call; name: string; empty: string }) {
+function Table({ call, name, empty, actions = false }: { call: Call; name: string; empty: string; actions?: boolean }) {
+  const [round, setRound] = useState(0);
+  const [message, setMessage] = useState("");
+  const [sure, setSure] = useState("");
+  const act = async (id: string, action: string) => {
+    setMessage("Working…");
+    const r = await call(`/api/admin/${name}/${id}`, "POST", { action });
+    setMessage(r.ok ? (action === "delete forever" ? "Deleted." : "Email sent.") : (r.error ?? "That didn't work."));
+    setSure("");
+    setRound((x) => x + 1);
+  };
   const [page, setPage] = useState(1);
   const [d, setD] = useState<Api | null>(null);
   useEffect(() => {
@@ -450,7 +469,7 @@ function Table({ call, name, empty }: { call: Call; name: string; empty: string 
     return () => {
       stop = true;
     };
-  }, [call, name, page]);
+  }, [call, name, page, round]);
   const rows = (d?.rows as Dict[]) ?? [];
   const cols = rows.length ? Object.keys(rows[0]) : [];
   const title = (c: string) => (c === "at" ? "Time" : c.replace(/_/g, " ").replace(/^./, (x) => x.toUpperCase()));
@@ -460,11 +479,19 @@ function Table({ call, name, empty }: { call: Call; name: string; empty: string 
         <p aria-live="polite" className="text-mute">{d ? (d.ok ? `${d.total} in total` : d.error) : "Loading…"}</p>
         <a className={btn} href={`/api/admin/export/${name}`} download><Download size={15} aria-hidden="true" />Download</a>
       </div>
+      {message && <p role="status" className="mb-4 text-apricot">{message}</p>}
       <div className="overflow-x-auto rounded-[16px] border border-line [scrollbar-color:#2a2e37_transparent]">
         {rows.length > 0 && (
           <table className="w-full border-collapse text-left text-[0.9rem]">
-            <thead className="bg-surface text-mute"><tr>{cols.map((c) => <th key={c} scope="col" className="px-3.5 py-3 font-medium whitespace-nowrap">{title(c)}</th>)}</tr></thead>
-            <tbody>{rows.map((r, i) => <tr key={i} className="border-t border-line align-top">{cols.map((c) => <td key={c} className="max-w-[340px] min-w-[110px] px-3.5 py-3 break-words text-soft">{c === "at" || c.endsWith("_at") ? when(r[c]) : say(r[c])}</td>)}</tr>)}</tbody>
+            <thead className="bg-surface text-mute"><tr>{cols.map((c) => <th key={c} scope="col" className="px-3.5 py-3 font-medium whitespace-nowrap">{title(c)}</th>)}{actions && <th scope="col" className="px-3.5 py-3 font-medium">Actions</th>}</tr></thead>
+            <tbody>{rows.map((r, i) => <tr key={i} className="border-t border-line align-top">{cols.map((c) => <td key={c} className="max-w-[340px] min-w-[110px] px-3.5 py-3 break-words text-soft">{c === "at" || c.endsWith("_at") ? when(r[c]) : say(r[c])}</td>)}{actions && (
+              <td className="px-3.5 py-3">
+                <div className="flex w-max flex-col gap-2">
+                  <button type="button" className={btn} onClick={() => void act(String(r.id), "send email")}>Send email again</button>
+                  {sure === r.id ? <button type="button" className={cn(btn, "border-[#ff8a8a] text-[#ff9f9f]")} onClick={() => void act(String(r.id), "delete forever")}>Yes, delete it</button> : <button type="button" className={btn} onClick={() => setSure(String(r.id))}>Delete forever</button>}
+                </div>
+              </td>
+            )}</tr>)}</tbody>
           </table>
         )}
         {d?.ok && !rows.length && <p className="p-10 text-center text-mute">{empty}</p>}

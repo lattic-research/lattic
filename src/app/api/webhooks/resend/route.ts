@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { query } from "@/lib/server/db";
+import { mentorQuery, query } from "@/lib/server/db";
 import { json } from "@/lib/server/security";
 
 /**
@@ -28,15 +28,25 @@ export async function POST(request: Request) {
     const status = { "email.delivered": "delivered", "email.bounced": "bounced", "email.complained": "complained", "email.failed": "failed" }[event.type ?? ""];
     const id = event.data?.email_id;
     if (!status || !id) return json({ ok: true });
+    const reason = event.data?.bounce?.message?.slice(0, 300) ?? null;
     const rows = await query<{ student_id: string | null; to_email: string }>(
       // A late "delivered" must not hide a bounce.
       `UPDATE lattic.emails SET status=$2, error=COALESCE($3, error), updated_at=now()
        WHERE provider_id=$1 AND NOT (status IN ('bounced','complained') AND $2='delivered') RETURNING student_id, to_email`,
-      [id, status, event.data?.bounce?.message?.slice(0, 300) ?? null],
+      [id, status, reason],
     );
     const temporary = event.data?.bounce?.type?.toLowerCase() === "transient";
     if (status === "bounced" && !temporary && rows[0]?.student_id)
       await query("UPDATE lattic.students SET bounced_at=now() WHERE id=$1 AND email=$2", [rows[0].student_id, rows[0].to_email]);
+    if (!rows.length) {
+      // Not a student's email, so look in the mentor database.
+      const mentor = await mentorQuery<{ mentor_id: string }>(
+        `UPDATE lattic.mentor_emails SET status=$2, error=COALESCE($3, error), updated_at=now()
+         WHERE provider_id=$1 AND NOT (status IN ('bounced','complained') AND $2='delivered') RETURNING mentor_id`,
+        [id, status, reason],
+      );
+      if (status === "bounced" && !temporary && mentor[0]) await mentorQuery("UPDATE lattic.mentor_applications SET bounced_at=now() WHERE id=$1", [mentor[0].mentor_id]);
+    }
     return json({ ok: true });
   } catch (err) {
     console.error("[webhook] failed", err);
