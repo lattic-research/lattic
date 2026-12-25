@@ -1,9 +1,11 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { mentorQuery, query } from "@/lib/server/db";
+import { forwardReceived } from "@/lib/server/email";
 import { json } from "@/lib/server/security";
 
 /**
  * Resend tells us here when an email arrives or bounces. A bounced address stops counting as a friend.
+ * It also tells us when someone writes to a lattic.in address, and we pass that on to the team's Gmail.
  * Needs RESEND_WEBHOOK_SECRET (Resend → Webhooks → signing secret).
  */
 function genuine(request: Request, body: string): boolean {
@@ -25,6 +27,7 @@ export async function POST(request: Request) {
   if (!genuine(request, body)) return json({ ok: false }, 401);
   try {
     const event = JSON.parse(body) as { type?: string; data?: { email_id?: string; bounce?: { type?: string; message?: string } } };
+    if (event.type === "email.received" && event.data?.email_id) return json({ ok: true }, (await forwardReceived(event.data.email_id)) ? 200 : 500);
     const status = { "email.delivered": "delivered", "email.bounced": "bounced", "email.complained": "complained", "email.failed": "failed" }[event.type ?? ""];
     const id = event.data?.email_id;
     if (!status || !id) return json({ ok: true });

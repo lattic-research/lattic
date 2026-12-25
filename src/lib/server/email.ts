@@ -171,6 +171,51 @@ export async function sendContact(id: string): Promise<string> {
   }
 }
 
+/**
+ * Mail sent to any @lattic.in address, such as a reply to hello@lattic.in, lands in Resend. This passes it on to the team's
+ * Gmail, where Reply answers the person who wrote. Returns false when it should be tried again.
+ */
+export async function forwardReceived(id: string): Promise<boolean> {
+  if (!emailConnected()) return true;
+  const res = await fetch(`${process.env.RESEND_API_URL || "https://api.resend.com"}/emails/receiving/${encodeURIComponent(id)}?html_format=cid`, {
+    signal: AbortSignal.timeout(10_000),
+    headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}` },
+  });
+  if (!res.ok) {
+    console.error("[email] couldn't read a received email", res.status);
+    return false;
+  }
+  const e = (await res.json()) as { from?: string; subject?: string; text?: string | null; html?: string | null; reply_to?: string[] | null; attachments?: { filename?: string }[] | null; authentication?: { dmarc?: string } | null };
+  const from = e.from ?? "";
+  // Never forward our own mail, or two addresses could write to each other forever.
+  if (!from || /@lattic\.in>?\s*$/i.test(from)) return true;
+  // At most 30 a day, so spam can't use up the emails students and mentors need. The rest can be read in Resend.
+  const today = await one<{ n: number }>("SELECT count(*)::int AS n FROM lattic.emails WHERE kind='forwarded email' AND created_at > now() - interval '1 day'");
+  if ((today?.n ?? 0) >= 30) return true;
+  const words = (e.text || (e.html ?? "").replace(/<(style|script)[\s\S]*?<\/\1>/gi, "").replace(/<br\s*\/?>|<\/p>|<\/div>/gi, "\n").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&")).trim().slice(0, 20_000) || "(no text)";
+  const files = (e.attachments ?? []).map((a) => a.filename || "unnamed file");
+  const notes = [
+    files.length ? `Attached files: ${files.join(", ")}. Open them in Resend, under Emails, Receiving.` : "",
+    e.authentication?.dmarc === "fail" ? "Careful: this email failed a sender check, so it may not be from who it says." : "",
+    "Reply to this email to answer them.",
+  ].filter(Boolean);
+  const m: Message = {
+    to: REPLY_TO,
+    replyTo: e.reply_to?.[0] || from,
+    subject: `Fwd: ${(e.subject || "(no subject)").replace(/\s+/g, " ").slice(0, 150)}`,
+    text: [`From: ${from}`, words, ...notes].join("\n\n"),
+    html: layout("New email to lattic.in", [
+      p(`From <strong style="color:#f4f1ec">${esc(from)}</strong>`),
+      `<p style="margin:0 0 20px;padding:16px;border:1px solid #2a2e37;border-radius:12px;color:#f4f1ec;white-space:pre-wrap">${esc(words)}</p>`,
+      ...notes.map((n) => small(esc(n))),
+    ]),
+  };
+  const r = await deliver(m, `forward-${id}`);
+  if (r.status !== "sent") return false;
+  await query("INSERT INTO lattic.emails (kind, to_email, subject, status, provider_id) SELECT 'forwarded email',$1,'Email sent to lattic.in','sent',$2 WHERE NOT EXISTS (SELECT 1 FROM lattic.emails WHERE provider_id=$2)", [m.to, r.id]);
+  return true;
+}
+
 export async function sendAdminCode(to: string, code: string): Promise<Result> {
   const m: Message = {
     to,

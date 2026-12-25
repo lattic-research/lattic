@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { ScrollFx } from "@/components/motion/scroll-fx";
 import { Container, Section, H2, ButtonLink, Dot } from "@/components/primitives";
@@ -18,6 +19,9 @@ export const metadata: Metadata = {
  */
 const PAPER: { title: string; where: string; url: string } | null = null;
 
+/** Naman's photo. Put a portrait in public/ (about 600 x 750) and write its name here, for example "/naman.jpg". */
+const PHOTO: string | null = null;
+
 const PROMISES = [
   ["Start with your own question", "Not a topic from a list. Something you've noticed and can't let go of."],
   ["No lab, no contacts needed", "If research only works for people who already know someone, most students never get a turn."],
@@ -26,6 +30,7 @@ const PROMISES = [
 ] as const;
 
 export default function FounderPage() {
+  const photo = PHOTO as string | null;
   const paper = PAPER as { title: string; where: string; url: string } | null;
   return (
     <>
@@ -50,8 +55,14 @@ export default function FounderPage() {
           <figure data-up className="m-0 justify-self-center md:justify-self-end">
             <div className="relative w-[260px] rotate-[2deg] rounded-[22px] border border-line bg-surface p-4 shadow-[0_30px_60px_-30px_rgba(0,0,0,.8)] md:w-[300px]">
               <div className="relative grid aspect-[4/5] place-items-center overflow-hidden rounded-[14px] bg-[radial-gradient(circle_at_30%_20%,rgba(255,176,136,.28),rgba(230,211,168,.14)_45%,#1c1f26_80%)]">
-                <LogoMark className="absolute w-[78%] opacity-20" />
-                <span aria-hidden="true" className="font-display relative text-[5rem] leading-none text-paper">NP</span>
+                {photo ? (
+                  <Image src={photo} alt="Naman Pareek" fill sizes="300px" className="object-cover" priority />
+                ) : (
+                  <>
+                    <LogoMark className="absolute w-[78%] opacity-20" />
+                    <span aria-hidden="true" className="font-display relative text-[5rem] leading-none text-paper">NP</span>
+                  </>
+                )}
               </div>
               <figcaption className="flex items-center justify-between px-1 pt-4 pb-1">
                 <span>

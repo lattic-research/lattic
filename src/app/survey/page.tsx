@@ -17,6 +17,7 @@ import {
   ClipboardList,
   BookOpenText,
   Calculator,
+  ChevronDown,
   ShieldCheck,
 } from "lucide-react";
 import { CHARTS, KEY_NUMBERS } from "@/lib/content";
@@ -54,15 +55,6 @@ export const metadata: Metadata = {
     "What the high school students we surveyed told us about starting research, and how Lattic responds.",
   alternates: { canonical: "/survey" },
 };
-
-function Response({ children }: { children: React.ReactNode }) {
-  return (
-    <p className="mt-6 max-w-[62ch] rounded-xl border border-mint/25 bg-mint/[0.08] px-[18px] py-4 text-[#dff6ee]">
-      <strong className="font-semibold text-mint">How Lattic helps: </strong>
-      {children}
-    </p>
-  );
-}
 
 export default function SurveyPage() {
   return (
@@ -121,132 +113,40 @@ export default function SurveyPage() {
         <BarrierTabs />
       </Section>
 
-      <Section id="gap">
-        <H2>Over half have never started a research project.</H2>
-        <Lede>
-          Of the students we surveyed, 35% have done or are doing a project.
-          Another 33% considered it and never started, and 22% said it never
-          occurred to them that school students could do research.
-        </Lede>
-        <p className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-[0.92rem] text-mute">
-          <span className="inline-flex items-center gap-2">
-            <i
-              aria-hidden="true"
-              className="h-2.5 w-6 rounded-full bg-apricot"
-            />
-            What Lattic is built around
-          </span>
-          <span className="inline-flex items-center gap-2">
-            <i aria-hidden="true" className="h-2.5 w-6 rounded-full bg-[#77756f]" />
-            Other answers
-          </span>
-        </p>
+      <Section id="numbers">
+        <H2>The answers that mattered most.</H2>
+        <Lede>Of the students we surveyed. Orange marks the answers Lattic is built around.</Lede>
         <div className="mt-10 grid gap-5 lg:grid-cols-2">
-          <BarChart
-            title="Where students are with research"
-            bars={CHARTS.segments}
-          />
-          <BarChart
-            title="What stops them improving their research skills"
-            note="Students could pick more than one."
-            bars={CHARTS.improveBarriers}
-          />
+          <BarChart title="Biggest challenge in connecting with a mentor" bars={CHARTS.challenge} />
+          <BarChart title="What stops them improving their research skills" note="Students could pick more than one." bars={CHARTS.improveBarriers} />
+          <BarChart title="Is research methodology taught at your school?" bars={CHARTS.methodology} />
+          <BarChart title="How students want to learn" note="Students could pick more than one." bars={CHARTS.formats} />
         </div>
-        <Response>
-          one small step a week instead of one big, open goal, starting with a
-          problem you&apos;ve actually noticed.
-        </Response>
-      </Section>
-
-      <Section id="mentors">
-        <H2>The first message is the hard part.</H2>
-        <Lede>
-          80% of students we surveyed don&apos;t know who to contact or what to
-          ask. Only 13% said a mentor never replied. Even among those who had
-          contacted a mentor, 41% still didn&apos;t know what to ask.
-        </Lede>
-        <div className="mt-10 grid gap-5 lg:grid-cols-2">
-          <BarChart
-            title="Biggest challenge in connecting with a mentor"
-            bars={CHARTS.challenge}
-          />
-          <BarChart
-            title="Have you ever reached out to a teacher, professor or professional?"
-            bars={CHARTS.outreach}
-          />
-          <div className="lg:col-span-2">
+        <details className="group mt-6 rounded-[20px] border border-line">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-[20px] px-6 py-5 font-semibold text-paper transition-colors hover:text-apricot md:px-8 [&::-webkit-details-marker]:hidden">
+            See the other charts
+            <ChevronDown size={20} aria-hidden="true" className="shrink-0 transition-transform group-open:rotate-180" />
+          </summary>
+          <div className="grid gap-5 px-3 pb-3 sm:px-5 sm:pb-5 lg:grid-cols-2">
+            <BarChart still title="Where students are with research" bars={CHARTS.segments} />
+            <BarChart still title="Have you ever reached out to a teacher, professor or professional?" bars={CHARTS.outreach} />
             <BarChart
+              still
               title="Share who have done or are doing research"
               note="Students who had contacted a mentor were 2.4 times as likely to have done research. This is a link, not proof of cause: students already doing research also have more reason to write to mentors."
               bars={CHARTS.didResearch}
             />
+            <BarChart
+              still
+              title="Project types among students who have done research"
+              note="Only students who have done research. They could pick more than one type."
+              bars={CHARTS.projectTypes}
+            />
+            <BarChart still title="How useful would these features be?" note="Average score out of 5." bars={CHARTS.features} max={5 * 20} />
+            <BarChart still title="Skills students most want to improve" note="Students picked up to three." bars={CHARTS.skills} />
+            <BarChart still title="How students try to improve today" note="Students could pick more than one." bars={CHARTS.methods} />
           </div>
-        </div>
-        <Response>
-          you don&apos;t have to find a mentor yourself. You join a small pod
-          that already has one, and in week 3 they sign off on your question.
-        </Response>
-      </Section>
-
-      <Section id="school">
-        <H2>Plenty of labs. Not much research teaching.</H2>
-        <Lede>
-          87% of students we surveyed have no regular research teaching at
-          school. 60% have a working school lab, yet only 12% of those who had
-          done research used one. Having a school library made no difference to
-          feeling short of good resources (52% with a library, 53% without).
-        </Lede>
-        <div className="mt-10 grid gap-5 lg:grid-cols-2">
-          <BarChart
-            title="Is research methodology taught at your school?"
-            bars={CHARTS.methodology}
-          />
-          <BarChart
-            title="Project types among students who have done research"
-            note="Only students who have done research. They could pick more than one type."
-            bars={CHARTS.projectTypes}
-          />
-        </div>
-        <Response>
-          four no-lab project types (surveys, public data, short literature
-          reviews and simple code), and a whole week on reading a real paper.
-        </Response>
-      </Section>
-
-      <Section id="wants">
-        <H2>They want to learn by doing.</H2>
-        <Lede>
-          70% of students we surveyed learn best with hands-on tasks and
-          feedback. The feature they wanted most was a step-by-step start guide:
-          71% gave it 5 out of 5.
-        </Lede>
-        <div className="mt-10 grid gap-5 lg:grid-cols-2">
-          <BarChart
-            title="How useful would these features be?"
-            note="Average score out of 5."
-            bars={CHARTS.features}
-            max={5 * 20}
-          />
-          <BarChart
-            title="How students want to learn"
-            note="Students could pick more than one."
-            bars={CHARTS.formats}
-          />
-          <BarChart
-            title="Skills students most want to improve"
-            note="Students picked up to three."
-            bars={CHARTS.skills}
-          />
-          <BarChart
-            title="How students try to improve today"
-            note="Students could pick more than one."
-            bars={CHARTS.methods}
-          />
-        </div>
-        <Response>
-          every session has a hands-on activity, and your mentor gives written
-          feedback on your work.
-        </Response>
+        </details>
       </Section>
 
       <Section id="method">

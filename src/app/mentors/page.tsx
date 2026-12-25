@@ -66,19 +66,11 @@ export default function MentorsPage() {
         </div>
       </Section>
 
-      <Section id="mentor-list">
-        <div className="rounded-[20px] border border-dashed border-line px-6 py-10 text-center md:py-14">
-          <h2 className="font-display text-[clamp(1.6rem,3vw,2.2rem)] leading-tight font-medium">Our first mentors will appear here.</h2>
-          <p className="mx-auto mt-3 max-w-[46ch] text-mute">We&apos;ll add each person, and what they study, once they&apos;re confirmed.</p>
-        </div>
-      </Section>
-
       <Section id="apply">
         <div className="grid items-start gap-10 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
           <div className="md:sticky md:top-28">
             <H2>Become a mentor.</H2>
             <p className="mt-4 max-w-[40ch] text-soft">Tell us what you study and why you&apos;d like to mentor.</p>
-            <p className="mt-4 max-w-[40ch] text-[0.95rem] text-mute">The weekly time is our best estimate, and we&apos;re still confirming it.</p>
           </div>
           <MentorForm />
         </div>
