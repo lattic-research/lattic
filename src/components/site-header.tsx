@@ -6,6 +6,7 @@ import { Suspense, useEffect, useRef, useState, useSyncExternalStore } from "rea
 import { Menu, X } from "lucide-react";
 import { LogoMark, LogoWordmark } from "./logo";
 import { Container } from "./primitives";
+import { TEAM_READY } from "@/lib/content";
 import { cn } from "@/lib/utils";
 import { finishedStudent, watchStudent } from "./waitlist/client";
 
@@ -14,7 +15,7 @@ const LINKS = [
   { href: "/founder", label: "Founder" },
   { href: "/mentors", label: "Mentors" },
   { href: "/survey", label: "Survey" },
-  { href: "/what-is-research", label: "What is research?" },
+  ...(TEAM_READY ? [{ href: "/team", label: "Team" }] : []),
   { href: "/contact", label: "Contact" },
 ];
 

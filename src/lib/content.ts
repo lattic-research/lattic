@@ -65,7 +65,7 @@ export const LATTICE_VIEWS: {
     groups: [
       { tone: "mint", dots: 25, pct: 25, label: "contacted a mentor, did research" },
       { tone: "apricotDim", dots: 24, pct: 24, label: "contacted a mentor, no research yet" },
-      { tone: "mint", dots: 11, pct: 11, label: "never contacted one, did research" },
+      { tone: "sand", dots: 11, pct: 11, label: "never contacted one, did research" },
       { tone: "faint", dots: 40, pct: 41, label: "never contacted one, no research yet" },
     ],
     answer: "Every pod has a mentor who gives written feedback on your work, all 8 weeks.",
@@ -275,54 +275,18 @@ export const FAQS: { q: string; short: string; art: FaqArtKind; a: string[]; cta
   },
 ];
 
-/* ---------- What is research? Every fact has a source; keep it that way. ---------- */
+/* ---------- Team ---------- */
 
-export const RESEARCH_FACTS = [
-  {
-    tag: "Never too young",
-    title: "Twenty-five children aged 8 to 10 published a real study about bees.",
-    text: "The pupils of Blackawton school in England asked how bumblebees choose flowers, ran the experiment and wrote it up. Biology Letters, a journal of the Royal Society, published it in 2010.",
-    source: "Royal Society",
-    href: "https://royalsociety.org/news/2010/uk-primary-school-children-publication/",
-  },
-  {
-    tag: "One good question",
-    title: "A Nobel Prize began with “Why is the sea blue?”",
-    text: "On a sea voyage in 1921, C. V. Raman doubted the usual answer, that the sea just reflects the sky. He checked with a small prism on the ship. The work that followed led to the Raman effect, and the 1930 Nobel Prize in Physics.",
-    source: "American Physical Society",
-    href: "https://aps.org/publications/apsnews/200902/physicshistory.cfm",
-  },
-  {
-    tag: "Silly is allowed",
-    title: "A physicist studied whether cats are liquid.",
-    text: "A liquid takes the shape of its container. So does a cat in a bowl. Marc-Antoine Fardin used real fluid physics to work it through, and won a 2017 Ig Nobel Prize, given for research that makes people laugh, then think.",
-    source: "ENS de Lyon",
-    href: "https://www.ens-lyon.fr/en/node/350483",
-  },
-  {
-    tag: "A school project",
-    title: "A nine-year-old's science fair idea ended up in a medical journal.",
-    text: "Emily Rosa tested healers who said they could feel a person's energy field. Hidden behind a screen, they couldn't tell where her hand was. The Journal of the American Medical Association published it in 1998, when she was 11.",
-    source: "Emily Rosa, Wikipedia",
-    href: "https://en.wikipedia.org/wiki/Emily_Rosa",
-  },
-];
+/** Naman's photo, used on the founder and team pages. Put a portrait in public/ and write its name here, such as "/naman.jpg". */
+export const NAMAN_PHOTO = "";
 
-export const MYTHS: { text: string; truth: boolean; why: string }[] = [
-  { text: "You need a lab.", truth: false, why: "Plenty of research uses surveys, public data, old papers or a few lines of code. A laptop is enough to begin." },
-  { text: "Research is only for science students.", truth: false, why: "People research history, money, music, language and sport. If you can ask a question and look for evidence, it counts." },
-  { text: "Good researchers change their minds.", truth: true, why: "Following the evidence, even when it says you were wrong, is the whole job." },
-  { text: "If my idea turns out wrong, I've failed.", truth: false, why: "“No, it doesn't work like that” is a real result. It saves the next person from the same wrong turn." },
-  { text: "Someone already studied my topic, so I'm too late.", truth: false, why: "Try it with a different group, place or year. Checking whether a result holds up is research too." },
-  { text: "If it's published, it's proven.", truth: false, why: "A paper is evidence, not the final word. Others question it, repeat it and sometimes find it was wrong." },
-];
+/** The team page and its links stay hidden until this is true. Switch it on once everyone below has agreed to be listed. */
+export const TEAM_READY = false;
 
-export const MINDSET = [
-  ["Everyone knows that.", "How do we know that?", "Be curious about things people stopped questioning."],
-  ["I'm sure I'm right.", "What would show I'm wrong?", "Look for the answer that hurts your idea, not just the ones that help it."],
-  ["It happened to my friend.", "Does it happen to most people?", "One story is a clue. A pattern needs more than one."],
-  ["This happened, so it caused that.", "Could something else explain it?", "Two things can move together without one causing the other."],
-  ["I don't know.", "I don't know yet.", "Not knowing is where every project starts."],
+export type Person = { name: string; role: string; photo?: string; line?: string; linkedin?: string };
+export const TEAM: Person[] = [
+  { name: "Naman Pareek", role: "Founder", photo: NAMAN_PHOTO, linkedin: "https://www.linkedin.com/in/naman-pareek-894252331/" },
+  { name: "Deepanshu Gupta", role: "Head of Tech" },
 ];
 
 /* ---------- Mentors ---------- */
@@ -347,9 +311,9 @@ export type Bar = { label: string; value: number; display?: string; tone?: "apri
 export const CHARTS = {
   segments: [
     { label: "Done or doing a project", value: 35, tone: "mint" },
-    { label: "Started and stopped", value: 10, tone: "sand" },
+    { label: "Started and stopped", value: 10, tone: "apricot" },
     { label: "Considered, never started", value: 33, tone: "apricot" },
-    { label: "Never occurred to them", value: 22, tone: "muted" },
+    { label: "Never occurred to them", value: 22, tone: "apricot" },
   ] as Bar[],
   improveBarriers: [
     { label: "Academic pressure", value: 57, tone: "apricot" },
@@ -370,11 +334,11 @@ export const CHARTS = {
     { label: "Contacted mentors several times", value: 24, tone: "mint" },
     { label: "Once or twice", value: 25, tone: "mint" },
     { label: "Thought about it, never did", value: 35, tone: "apricot" },
-    { label: "Never considered it", value: 17, tone: "muted" },
+    { label: "Never considered it", value: 17, tone: "apricot" },
   ] as Bar[],
   didResearch: [
-    { label: "Contacted a mentor", value: 51, tone: "apricot" },
-    { label: "Never contacted one", value: 21, tone: "muted" },
+    { label: "Contacted a mentor", value: 51, tone: "muted" },
+    { label: "Never contacted one", value: 21, tone: "apricot" },
   ] as Bar[],
   methodology: [
     { label: "Not taught at all", value: 49, tone: "apricot" },
@@ -396,14 +360,14 @@ export const CHARTS = {
     { label: "Public mentor directory", value: 83.6, display: "4.18", tone: "sand" },
     { label: "Verified mentor reviews", value: 83.2, display: "4.16", tone: "sand" },
     { label: "Starter tasks before contacting", value: 81.6, display: "4.08", tone: "sand" },
-    { label: "Peer group", value: 75.6, display: "3.78", tone: "muted" },
+    { label: "Peer group", value: 75.6, display: "3.78", tone: "apricot" },
   ] as Bar[],
   formats: [
     { label: "Hands-on tasks with feedback", value: 70, tone: "apricot" },
     { label: "Live mentor sessions", value: 48, tone: "sand" },
     { label: "Short video lessons", value: 47, tone: "muted" },
     { label: "A real project to figure out", value: 43, tone: "muted" },
-    { label: "Learning alongside peers", value: 41, tone: "muted" },
+    { label: "Learning alongside peers", value: 41, tone: "apricot" },
     { label: "Reading guides", value: 30, tone: "muted" },
   ] as Bar[],
   skills: [
@@ -411,8 +375,8 @@ export const CHARTS = {
     { label: "Framing a research question", value: 49, tone: "apricot" },
     { label: "Scientific writing", value: 49, tone: "apricot" },
     { label: "Designing a study", value: 46, tone: "muted" },
-    { label: "Presenting", value: 46, tone: "muted" },
-    { label: "Research tools", value: 41, tone: "muted" },
+    { label: "Presenting", value: 46, tone: "apricot" },
+    { label: "Research tools", value: 41, tone: "apricot" },
     { label: "Statistics", value: 36, tone: "muted" },
   ] as Bar[],
   methods: [

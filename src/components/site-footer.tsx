@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { LogoMark, LogoWordmark } from "./logo";
 import { Container } from "./primitives";
+import { TEAM_READY } from "@/lib/content";
 import { SocialLinks } from "./social";
 
 export function SiteFooter() {
@@ -22,7 +23,7 @@ export function SiteFooter() {
             <li><Link className="hover:text-paper" href="/#program">How it works</Link></li>
             <li><Link className="hover:text-paper" href="/founder">Meet the founder</Link></li>
             <li><Link className="hover:text-paper" href="/survey">Survey findings</Link></li>
-            <li><Link className="hover:text-paper" href="/what-is-research">What is research?</Link></li>
+            {TEAM_READY && <li><Link className="hover:text-paper" href="/team">Our team</Link></li>}
             <li><Link className="hover:text-paper" href="/mentors">For mentors</Link></li>
             <li><Link className="hover:text-paper" href="/contact">Contact us</Link></li>
             <li><Link className="hover:text-paper" href="/privacy">Privacy Policy</Link></li>

@@ -79,10 +79,6 @@ export function StatusCard({ student, token, title, headingRef, children }: { st
           <strong className="font-semibold text-paper">Watch your inbox in January.</strong>{" "}
           {student.grade === "12" ? "You'll have finished school by April, so we'll email you about other ways to join." : "Your early application link comes by email."}
         </p>
-        <p className="text-soft">
-          <strong className="font-semibold text-paper">Don&apos;t want to wait?</strong>{" "}
-          <Link className={quietLink} href="/what-is-research">Find out what research really is</Link>
-        </p>
         {LINKS.whatsapp && (
           <p className="text-soft">
             <strong className="font-semibold text-paper">Stay in the loop.</strong>{" "}
