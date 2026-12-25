@@ -3,7 +3,10 @@ import { z } from "zod";
 /** Everything the student waitlist form and its API share. */
 
 export const FRIENDS_FOR_PRIORITY = 3;
-export const GRADES = ["8", "9", "10", "11", "12", "Other"] as const;
+/** What a student can pick on the form. */
+export const GRADES = ["9", "10", "11", "12", "Other"] as const;
+/** Admin also knows Grade 8, which early sign-ups could pick. */
+export const ADMIN_GRADES = ["8", ...GRADES] as const;
 export const TOPICS = [
   "Biology and health",
   "Mind and behaviour",
@@ -16,6 +19,8 @@ export const TOPICS = [
   "Society and history",
   "Not sure yet",
 ] as const;
+/** Topics are saved under the names above, so earlier answers still match. Students see US spelling. */
+export const topicLabel = (t: string) => t.replace("behaviour", "behavior").replace("Maths", "Math");
 export const MAX_TOPICS = 3;
 export const HEARD_FROM = ["Friend", "Teacher or school", "Instagram", "LinkedIn", "WhatsApp", "YouTube", "Google search", "Other"] as const;
 export const CONSENT_TEXT = "I agree to the Privacy Policy and Terms. If I'm under 18, I've asked my parent or guardian.";
@@ -77,6 +82,7 @@ export const adminEditSchema = z
     name,
     email: emailSchema,
     ...gradeFields,
+    grade: z.enum(ADMIN_GRADES, { message: "Choose your grade." }),
     city: z.string().trim().max(80),
     school: z.string().trim().max(120),
     question: z.string().trim().max(300),

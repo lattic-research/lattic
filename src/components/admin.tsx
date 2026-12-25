@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Download, RefreshCw, Search, X } from "lucide-react";
-import { GRADES, gradeLabel, HEARD_FROM, TOPICS } from "@/lib/waitlist";
+import { ADMIN_GRADES, gradeLabel, HEARD_FROM, TOPICS } from "@/lib/waitlist";
 import { control, Select } from "@/components/form-fields";
 import { cn } from "@/lib/utils";
 
@@ -273,7 +273,7 @@ function Students({ call, start }: { call: Call; start: Record<string, string> }
   };
   const pickers: [string, string, (readonly [string, string])[]][] = [
     ["status", "Status", STATUS.map(([v, l]) => [v, l] as const)],
-    ["grade", "Grade", [["", "Any grade"], ...GRADES.map((g) => [g, gradeLabel(g)] as const)]],
+    ["grade", "Grade", [["", "Any grade"], ...ADMIN_GRADES.map((g) => [g, gradeLabel(g)] as const)]],
     ["topic", "Topic", [["", "Any topic"], ...TOPICS.map((x) => [x, x] as const)]],
     ["heard", "Heard from", [["", "Any source"], ...HEARD_FROM.map((x) => [x, x] as const)]],
     ["sort", "Order", [["", "Newest first"], ["oldest", "Oldest first"], ["friends", "Most friends"], ["name", "Name, A to Z"]]],
@@ -433,7 +433,7 @@ function StudentDetail({ id, call, onOpen, onClose, onChanged }: { id: string; c
             {([["name", "Name"], ["email", "Email"], ["city", "City"], ["school", "School"], ["question", "Their question"]] as const).map(([k, label]) => (
               <label key={k} className="grid gap-1.5 text-[0.92rem] text-soft">{label}<input className={control} value={edit[k]} onChange={(e) => setEdit({ ...edit, [k]: e.target.value })} /></label>
             ))}
-            <label className="grid gap-1.5 text-[0.92rem] text-soft">Grade<Select id="edit-grade" value={edit.grade} onChange={(e) => setEdit({ ...edit, grade: e.target.value })}>{GRADES.map((g) => <option key={g} value={g}>{gradeLabel(g)}</option>)}</Select></label>
+            <label className="grid gap-1.5 text-[0.92rem] text-soft">Grade<Select id="edit-grade" value={edit.grade} onChange={(e) => setEdit({ ...edit, grade: e.target.value })}>{ADMIN_GRADES.map((g) => <option key={g} value={g}>{gradeLabel(g)}</option>)}</Select></label>
             {edit.grade === "Other" && <label className="grid gap-1.5 text-[0.92rem] text-soft">Grade, if other<input className={control} value={edit.gradeOther} onChange={(e) => setEdit({ ...edit, gradeOther: e.target.value })} /></label>}
             <label className="grid gap-1.5 text-[0.92rem] text-soft">Admin note (students never see this)<textarea rows={3} className={control} value={edit.note} onChange={(e) => setEdit({ ...edit, note: e.target.value })} /></label>
             <div className="flex gap-2"><button type="submit" className="rounded-[10px] bg-apricot px-6 py-3 font-semibold text-ink">Save</button><button type="button" className={btn} onClick={() => { setEdit(null); setMessage(""); }}>Cancel</button></div>

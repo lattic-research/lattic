@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { gsap, prefersReducedMotion } from "@/lib/motion";
 import type { Country } from "@/lib/countries";
-import { cleanCode, CODE_PATTERN, fieldErrors, GRADES, gradeLabel, HEARD_FROM, MAX_TOPICS, stepOneSchema, stepTwoSchema, suggestEmail, TOPICS } from "@/lib/waitlist";
+import { cleanCode, CODE_PATTERN, fieldErrors, GRADES, gradeLabel, HEARD_FROM, MAX_TOPICS, stepOneSchema, stepTwoSchema, suggestEmail, topicLabel, TOPICS } from "@/lib/waitlist";
 import { control, ErrorText, Field, FormAlert, Honeypot, invalid, Row, Select, Submit } from "@/components/form-fields";
 import { Container, Dot } from "@/components/primitives";
 import { HeroLight } from "@/components/hero-light";
@@ -281,7 +281,7 @@ function Hero({ countries, inBrowser }: { countries: Country[]; inBrowser: boole
               </Field>
               {d.grade === "Other" && (
                 <Field id="gradeOther" label="Tell us your grade or year" error={errors.gradeOther}>
-                  <input maxLength={60} placeholder="For example: Grade 7, or a gap year" {...text("gradeOther")} />
+                  <input maxLength={60} placeholder="For example: Grade 8, or a gap year" {...text("gradeOther")} />
                 </Field>
               )}
               <div className="mt-1 mb-4">
@@ -323,7 +323,7 @@ function Hero({ countries, inBrowser }: { countries: Country[]; inBrowser: boole
                     const on = d.topics.includes(t);
                     return (
                       <button key={t} type="button" aria-pressed={on} onClick={() => toggle(t)} className={cn("rounded-full border px-3.5 py-2.5 text-[0.92rem] leading-none transition-colors", on ? "border-sand bg-sand font-medium text-ink" : "border-line bg-ink text-soft hover:border-mute")}>
-                        {t}
+                        {topicLabel(t)}
                       </button>
                     );
                   })}
