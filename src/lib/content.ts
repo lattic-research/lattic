@@ -284,8 +284,8 @@ export const TEAM_READY = true;
 export type Person = { name: string; role: string; photo?: string; linkedin?: string };
 export const TEAM: Person[] = [
   { name: "Naman Pareek", role: "Founder and CEO", photo: "/team/naman.jpg", linkedin: "https://www.linkedin.com/in/naman-pareek-894252331/" },
-  { name: "Deepanshu Gupta", role: "Chief Technology Officer (CTO)", photo: "/team/deepanshu.jpg", linkedin: "https://www.linkedin.com/in/deepanshugupta30/" },
   { name: "Manas Gakkar", role: "Vice President", photo: "/team/manas.jpg", linkedin: "https://www.linkedin.com/in/manas-gakkar-366a47309/" },
+  { name: "Deepanshu Gupta", role: "Chief Technology Officer (CTO)", photo: "/team/deepanshu.jpg", linkedin: "https://www.linkedin.com/in/deepanshugupta30/" },
   { name: "Rayyan", role: "Chief Operating Officer (COO)", photo: "/team/rayyan.jpg" },
   { name: "Manan Bhambhani", role: "Head of Marketing", photo: "/team/manan.jpg", linkedin: "https://www.linkedin.com/in/manan-bhambhani-102i29042/" },
   { name: "Ayaan Chawla", role: "Head of Curriculum Design", photo: "/team/ayaan.jpg", linkedin: "https://www.linkedin.com/in/ayaan-chawla-428353361/" },
