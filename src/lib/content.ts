@@ -214,13 +214,13 @@ export const FAQS: { q: string; short: string; art: FaqArtKind; a: string[]; cta
   },
   {
     q: "How much time does it take?",
-    short: "We're still working that out.",
+    short: "3 to 4 hours a week.",
     art: "time",
     a: [
-      "We haven't fixed the weekly time or the session day yet, and we'd rather say that than guess. We'll email the waitlist as soon as both are set.",
-      "We know you have school and exams, so the program moves one clear step at a time.",
+      "Plan for about 3 to 4 hours a week for 8 weeks. That covers the live session, your pod time and work on your own project.",
+      "We know you have school and exams, so the program moves one clear step at a time. We'll share the session day once it's set.",
     ],
-    cta: { label: "Get the update", href: "/waitlist" },
+    cta: { label: "See the weeks", href: "/#program" },
   },
   {
     q: "Who are the mentors?",
