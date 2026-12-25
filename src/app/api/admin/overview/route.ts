@@ -50,6 +50,8 @@ export const GET = guarded(async () => {
     joined: linkJoins.find((r) => r.k === k)?.n ?? 0,
   }));
   links.sort((a, b) => b.joined - a.joined || b.opened - a.opened);
+  const problems = await one(`SELECT (SELECT count(*)::int FROM lattic.contact_messages WHERE email_status NOT IN ('sent','delivered')) AS messages,
+    (SELECT count(*)::int FROM lattic.emails WHERE status IN ('failed','complained') AND created_at > now() - interval '30 days') AS emails`);
   const unsent = await one(`SELECT count(*)::int AS n ${LIVE} AND s.bounced_at IS NULL AND NOT EXISTS (SELECT 1 FROM lattic.emails e WHERE e.student_id=s.id AND e.kind='welcome' AND e.status IN ('sent','delivered','complained','bounced'))`);
-  return json({ ok: true, totals, links, visits, visitDays, visitSources, visitPages, days, grades, topics, heard, cities, schools, emails, mentors: mentors?.n, messages: messages?.n, mentorEmails, mentorsWaiting: mentorsWaiting?.n, top, unsent: unsent?.n, emailConnected: emailConnected() });
+  return json({ ok: true, totals, problems, links, visits, visitDays, visitSources, visitPages, days, grades, topics, heard, cities, schools, emails, mentors: mentors?.n, messages: messages?.n, mentorEmails, mentorsWaiting: mentorsWaiting?.n, top, unsent: unsent?.n, emailConnected: emailConnected() });
 });

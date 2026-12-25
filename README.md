@@ -23,6 +23,7 @@ npm run build    # production build
 - `/join` old address: `?tab=mentor` goes to `/mentors#apply`, anything else to `/waitlist`
 - Team share links (`/naman`, `/lattic` and so on): `src/lib/team-links.ts`
 - Visit counter: one count per visit, totals only (`src/lib/visits.ts`, `/api/visit`, table `lattic.visits`), shown on the admin overview
+- Admin sections are in `MENU` in `src/components/admin.tsx`; their lists are in `TABLES` in `src/lib/server/admin.ts`
 - `/admin` everything in the database. Opens only with a code sent to research.lattic@gmail.com
 - `/privacy`, `/terms` drafts: the team must read them before launch
 

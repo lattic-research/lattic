@@ -21,7 +21,21 @@ async function api(url: string, method = "GET", body?: unknown): Promise<Api> {
 }
 
 const when = (v: unknown) => (v ? new Date(String(v)).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" }) : "");
-const say = (v: unknown): string => (v === null || v === undefined || v === "" ? "—" : Array.isArray(v) ? v.join(", ") || "—" : typeof v === "object" ? (Object.keys(v).length ? JSON.stringify(v) : "—") : String(v));
+const title = (c: string) => NAMES[c] ?? c.replace(/_/g, " ").replace(/^./, (x) => x.toUpperCase());
+/** Any saved value as plain words. Grouped details become "City: from Pune to Delhi" instead of code. */
+const say = (v: unknown): string => {
+  if (v === null || v === undefined || v === "") return "—";
+  if (Array.isArray(v)) return v.map(say).join(", ") || "—";
+  if (typeof v !== "object") return String(v);
+  const o = v as Dict;
+  if ("from" in o && "to" in o) return `from ${say(o.from)} to ${say(o.to)}`;
+  return Object.entries(o).filter(([, x]) => x !== null && x !== "").map(([k, x]) => `${title(k)}: ${say(x)}`).join("; ") || "—";
+};
+/** Column names that need more than a capital letter. */
+const NAMES: Record<string, string> = {
+  at: "When", created_at: "Date", updated_at: "Last change", to_email: "Sent to", provider_id: "Resend ID", student_id: "Student ID", mentor_id: "Mentor ID", id: "ID", who: "Who they are", profile_url: "Profile link", why: "Why they want to mentor",
+  hours: "Hours a week", email_status: "Email", bounced_at: "Bounced", counts: "Counts for priority", joined_out_of_opened: "Joined out of opened", last_joined_at: "Last joined", last_friend_joined_at: "Last friend joined", link: "Link", referrer: "Came from", utm_source: "Campaign source", utm_medium: "Campaign type", utm_campaign: "Campaign",
+};
 const btn = "inline-flex items-center justify-center gap-2 rounded-[10px] border border-line px-3.5 py-2.5 text-[0.92rem] leading-none font-medium text-paper transition-colors hover:border-mute aria-disabled:opacity-50";
 const card = "rounded-[16px] border border-line bg-surface p-5";
 
@@ -73,39 +87,103 @@ function SignIn({ onDone }: { onDone: () => void }) {
   );
 }
 
-const TABS = ["Overview", "Students", "Student emails", "Mentors", "Mentor emails", "Messages", "Activity"] as const;
+/** The side menu. Each section holds one kind of information. */
+const MENU = [
+  ["Start", [["overview", "Overview"]]],
+  ["Website", [["visitors", "Visitors"], ["team-links", "Team links"]]],
+  ["Students", [["students", "All students"], ["student-numbers", "Student numbers"], ["invites", "Friend invites"], ["questions", "Their questions"]]],
+  ["Mentors", [["mentors", "Mentor applications"], ["mentor-numbers", "Mentor numbers"]]],
+  ["Messages", [["messages", "Contact messages"]]],
+  ["Records", [["student-emails", "Student emails"], ["mentor-emails", "Mentor emails"], ["activity", "Admin activity"], ["downloads", "Downloads"]]],
+] as const;
+type Section = (typeof MENU)[number][1][number][0];
+const SECTIONS = MENU.flatMap(([, items]) => items.map((i) => i[0] as Section));
+const ABOUT: Record<Section, string> = {
+  overview: "The most important numbers, and anything that needs you.",
+  visitors: "How many visits the website gets and where they come from. Only totals are kept, never who visited.",
+  "team-links": "Each team member's link: how often it was opened and how many students joined from it.",
+  students: "Everyone on the waitlist. Tap a student to see everything about them, edit or remove them.",
+  "student-numbers": "Grades, topics, cities, schools and how students heard about Lattic.",
+  invites: "Who invited whom. A student gets priority access when 3 friends count.",
+  questions: "The research questions students told us they're curious about.",
+  mentors: "Everyone who applied to mentor, with their full answers.",
+  "mentor-numbers": "Mentors by stage, field, institution and hours.",
+  messages: "Everything sent through the contact page.",
+  "student-emails": "Every email about students, contact messages and admin codes, and whether it arrived.",
+  "mentor-emails": "Every email sent to mentors, and whether it arrived.",
+  activity: "What was done on this admin page, and when.",
+  downloads: "Take any list with you as a file for Excel or Google Sheets.",
+};
+const isSection = (v: string): v is Section => (SECTIONS as string[]).includes(v);
 
 function Dashboard({ onSignedOut }: { onSignedOut: () => void }) {
-  const [tab, setTab] = useState<(typeof TABS)[number]>("Overview");
+  // The section stays in the address, so a refresh opens the same one.
+  const [section, setSection] = useState<Section>(() => {
+    const h = window.location.hash.slice(1);
+    return isSection(h) ? h : "overview";
+  });
   const [filters, setFilters] = useState<Record<string, string>>({});
   const call = useCallback(async (url: string, method?: string, body?: unknown) => {
     const r = await api(url, method, body);
     if (r.signedOut) onSignedOut();
     return r;
   }, [onSignedOut]);
-  const show = (f: Record<string, string>) => {
+  const open = useCallback((to: Section, f: Record<string, string> = {}) => {
     setFilters(f);
-    setTab("Students");
-  };
+    setSection(to);
+    window.history.replaceState(null, "", `#${to}`);
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, []);
+  const show = useCallback((f: Record<string, string>) => open("students", f), [open]);
+  const name = MENU.flatMap(([, items]) => items as readonly (readonly [string, string])[]).find(([k]) => k === section)![1];
   return (
-    <div className="py-8 md:py-12">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="font-display text-[2.2rem] leading-none font-medium">Admin</h1>
+    <div className="py-8 md:py-10">
+      <div className="flex items-center justify-between gap-4 border-b border-line pb-5">
+        <p className="font-display text-[1.6rem] leading-none font-medium">Admin</p>
         <button type="button" className={btn} onClick={async () => { await call("/api/admin/logout", "POST"); onSignedOut(); }}>Sign out</button>
       </div>
-      <nav aria-label="Admin sections" className="mt-6 flex gap-1.5 overflow-x-auto border-b border-line [scrollbar-width:none]">
-        {TABS.map((t) => (
-          <button key={t} type="button" aria-current={t === tab ? "page" : undefined} onClick={() => { setFilters({}); setTab(t); }} className={cn("-mb-px border-b-2 px-3.5 py-3 text-[0.98rem] font-medium whitespace-nowrap", t === tab ? "border-b-apricot text-paper" : "border-b-transparent text-mute hover:text-paper")}>{t}</button>
-        ))}
-      </nav>
-      <div className="mt-7">
-        {tab === "Overview" && <Overview call={call} show={show} openTab={setTab} />}
-        {tab === "Students" && <Students key={JSON.stringify(filters)} call={call} start={filters} />}
-        {tab === "Student emails" && <Table key="emails" call={call} name="emails" empty="No emails yet." />}
-        {tab === "Mentors" && <Table key="mentors" call={call} name="mentors" empty="No mentor applications yet." actions />}
-        {tab === "Mentor emails" && <Table key="mentor-emails" call={call} name="mentor-emails" empty="No mentor emails yet." />}
-        {tab === "Messages" && <Table key="messages" call={call} name="messages" empty="No messages yet." actions />}
-        {tab === "Activity" && <Table key="activity" call={call} name="activity" empty="Nothing has happened yet." />}
+      <div className="mt-6 lg:grid lg:grid-cols-[210px_minmax(0,1fr)] lg:gap-9">
+        <div className="mb-6 lg:hidden">
+          <label htmlFor="admin-section" className="mb-1.5 block text-[0.92rem] text-mute">Section</label>
+          <Select id="admin-section" value={section} onChange={(e) => open(e.target.value as Section)}>
+            {MENU.map(([group, items]) => <optgroup key={group} label={group}>{items.map(([k, label]) => <option key={k} value={k}>{label}</option>)}</optgroup>)}
+          </Select>
+        </div>
+        <nav aria-label="Admin sections" className="max-lg:hidden">
+          <div className="sticky top-[96px] grid max-h-[calc(100dvh-110px)] gap-5 overflow-y-auto pb-4 [scrollbar-width:thin]">
+            {MENU.map(([group, items]) => (
+              <div key={group}>
+                <p className="mb-1.5 px-3 text-[0.82rem] text-mute">{group}</p>
+                <ul>{items.map(([k, label]) => (
+                  <li key={k}><button type="button" aria-current={k === section ? "page" : undefined} onClick={() => open(k)} className={cn("w-full rounded-[10px] px-3 py-2 text-left text-[0.96rem] leading-snug transition-colors", k === section ? "bg-surface font-semibold text-apricot" : "text-soft hover:bg-surface hover:text-paper")}>{label}</button></li>
+                ))}</ul>
+              </div>
+            ))}
+          </div>
+        </nav>
+        <div className="min-w-0">
+          <h1 className="font-display text-[2rem] leading-tight font-medium">{name}</h1>
+          <p className="mt-1.5 mb-6 max-w-[70ch] text-soft">{ABOUT[section]}</p>
+          {section === "overview" && <Overview call={call} show={show} open={open} />}
+          {section === "visitors" && <Visitors call={call} />}
+          {section === "team-links" && <Table key="team-links" call={call} name="team-links" empty="No links yet." onRow={(r) => show({ link: String(r.link).split("/").pop()! })} rowLabel="See who" />}
+          {section === "students" && <Students key={JSON.stringify(filters)} call={call} start={filters} />}
+          {section === "student-numbers" && <StudentNumbers call={call} show={show} />}
+          {section === "invites" && (
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-10">
+              <Part title="Students who invited friends"><Table key="inviters" call={call} name="inviters" empty="Nobody has invited a friend yet." /></Part>
+              <Part title="Every friend who joined"><Table key="invites" call={call} name="invites" empty="Nobody has joined from an invite yet." /></Part>
+            </div>
+          )}
+          {section === "questions" && <Table key="questions" call={call} name="questions" empty="No questions yet." />}
+          {section === "mentors" && <Table key="mentors" call={call} name="mentors" empty="No mentor applications yet." actions />}
+          {section === "mentor-numbers" && <MentorNumbers call={call} />}
+          {section === "messages" && <Table key="messages" call={call} name="messages" empty="No messages yet." actions />}
+          {section === "student-emails" && <Table key="emails" call={call} name="emails" empty="No emails yet." />}
+          {section === "mentor-emails" && <Table key="mentor-emails" call={call} name="mentor-emails" empty="No mentor emails yet." />}
+          {section === "activity" && <Table key="activity" call={call} name="activity" empty="Nothing has happened yet." />}
+          {section === "downloads" && <Downloads />}
+        </div>
       </div>
     </div>
   );
@@ -113,7 +191,11 @@ function Dashboard({ onSignedOut }: { onSignedOut: () => void }) {
 
 type Call = (url: string, method?: string, body?: unknown) => Promise<Api>;
 
-function Overview({ call, show, openTab }: { call: Call; show: (f: Record<string, string>) => void; openTab: (t: "Mentors" | "Messages") => void }) {
+function Part({ title: heading, children }: { title: string; children: React.ReactNode }) {
+  return <section className="min-w-0"><h2 className="mb-3 text-[1.15rem] font-semibold">{heading}</h2>{children}</section>;
+}
+
+function Overview({ call, show, open }: { call: Call; show: (f: Record<string, string>) => void; open: (s: Section) => void }) {
   const [d, setD] = useState<Api | null>(null);
   const [sending, setSending] = useState("");
   const [round, setRound] = useState(0);
@@ -127,14 +209,14 @@ function Overview({ call, show, openTab }: { call: Call; show: (f: Record<string
       window.clearInterval(t);
     };
   }, [call, round]);
-  if (!d) return <p role="status" className="py-16 text-center text-mute">Loading…</p>;
+  if (!d) return <Loading />;
   if (!d.ok) return <p role="alert" className="py-16 text-center text-[#ff9f9f]">{d.error}</p>;
 
-  const t = d.totals as Record<string, number>;
-  const v = d.visits as Record<string, number>;
-  const unsent = d.unsent as number;
-  const mentorsWaiting = d.mentorsWaiting as number;
+  const t = d.totals as Record<string, number>, v = d.visits as Record<string, number>, p = d.problems as Record<string, number>;
+  const unsent = d.unsent as number, mentorsWaiting = d.mentorsWaiting as number;
+  const busy = sending.startsWith("Sending");
   const sendAll = async (who: "students" | "mentors") => {
+    if (busy) return;
     let since: string | undefined, sent = 0, failed = 0;
     for (;;) {
       setSending(`Sending… ${sent} sent`);
@@ -147,60 +229,175 @@ function Overview({ call, show, openTab }: { call: Call; show: (f: Record<string
       failed += r.failed as number;
       since = r.since as string;
       if (!r.more) {
-        setSending(`${sent} sent${failed ? `, ${failed} failed. See the ${who === "mentors" ? "Mentor" : "Student"} emails tab.` : "."}`);
+        setSending(`${sent} sent${failed ? `, ${failed} failed. See ${who === "mentors" ? "Mentor" : "Student"} emails.` : "."}`);
         break;
       }
     }
     setRound((x) => x + 1);
   };
-  const stats: [string, number, Record<string, string> | null][] = [
-    ["On the waitlist", t.total, {}], ["Joined today", t.today, null], ["Last 7 days", t.week, null], ["Stopped after step 1", t.unfinished, { status: "unfinished" }],
-    ["Invited by a friend", t.invited, { status: "invited" }], ["Priority access", t.priority, { status: "priority" }], ["Needs a look", t.flagged, { status: "flagged" }], ["Email bounced", t.bounced, { status: "bounced" }],
-    ["Removed", t.removed, { status: "removed" }], ["Mentor applications", d.mentors as number, null], ["Contact messages", d.messages as number, null],
-    ["Visits today", v.today, null], ["Visits, last 7 days", v.week, null], ["All visits since counting began", v.total, null],
+  const many = (n: number, one: string, more: string) => `${n} ${n === 1 ? one : more}`;
+  const todo: [string, string, () => void][] = [];
+  if (!d.emailConnected) todo.push(["Email isn't connected yet, so nothing is being sent.", "See emails", () => open("student-emails")]);
+  if (unsent) todo.push([`${many(unsent, "student hasn't", "students haven't")} had their welcome email.`, "Send now", () => void sendAll("students")]);
+  if (mentorsWaiting) todo.push([`${many(mentorsWaiting, "mentor hasn't", "mentors haven't")} had their confirmation email.`, "Send now", () => void sendAll("mentors")]);
+  if (t.flagged) todo.push([`${many(t.flagged, "sign-up looks", "sign-ups look")} unusual, such as a throwaway email.`, "Check", () => show({ status: "flagged" })]);
+  if (t.bounced) todo.push([`${many(t.bounced, "student's email", "students' emails")} bounced, so we can't reach them.`, "See who", () => show({ status: "bounced" })]);
+  if (p.messages) todo.push([`${many(p.messages, "contact message", "contact messages")} didn't reach your inbox.`, "Read", () => open("messages")]);
+  if (p.emails) todo.push([`${many(p.emails, "email", "emails")} failed in the last 30 days.`, "See why", () => open("student-emails")]);
+
+  const groups: [string, [string, number, (() => void) | null][]][] = [
+    ["Students", [
+      ["On the waitlist", t.total, () => show({})], ["Joined today", t.today, null], ["Joined in the last 7 days", t.week, null], ["Finished both steps", t.total - t.unfinished, () => show({ status: "finished" })],
+      ["Stopped after step 1", t.unfinished, () => show({ status: "unfinished" })], ["Invited by a friend", t.invited, () => show({ status: "invited" })], ["Have priority access", t.priority, () => show({ status: "priority" })], ["Removed", t.removed, () => show({ status: "removed" })],
+    ]],
+    ["Website, mentors and messages", [
+      ["Visits today", v.today, () => open("visitors")], ["Visits in the last 7 days", v.week, () => open("visitors")], ["Mentor applications", d.mentors as number, () => open("mentors")], ["Contact messages", d.messages as number, () => open("messages")],
+    ]],
   ];
   return (
-    <div className="grid gap-5">
-      {(!d.emailConnected || unsent > 0) && (
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[16px] border border-apricot/35 bg-apricot/[0.07] p-5">
-          <p className="max-w-[62ch] text-soft">
-            {!d.emailConnected ? <><strong className="text-paper">Email isn&apos;t connected yet.</strong> Sign-ups are saving. {unsent} students are waiting for their welcome email, and you can send them all from here once it&apos;s connected.</> : <><strong className="text-paper">{unsent} students</strong> haven&apos;t had their welcome email.</>}
-          </p>
-          {Boolean(d.emailConnected) && <button type="button" className={btn} aria-disabled={sending.startsWith("Sending")} onClick={() => !sending.startsWith("Sending") && void sendAll("students")}>Send them now</button>}
-        </div>
-      )}
-      {Boolean(d.emailConnected) && mentorsWaiting > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[16px] border border-sand/35 bg-sand/[0.07] p-5">
-          <p className="text-soft"><strong className="text-paper">{mentorsWaiting} {mentorsWaiting === 1 ? "mentor" : "mentors"}</strong> {mentorsWaiting === 1 ? "hasn't" : "haven't"} had a confirmation email.</p>
-          <button type="button" className={btn} aria-disabled={sending.startsWith("Sending")} onClick={() => !sending.startsWith("Sending") && void sendAll("mentors")}>Send to mentors</button>
-        </div>
-      )}
-      <p aria-live="polite" className={cn("text-soft", !sending && "hidden")}>{sending}</p>
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
-        {stats.map(([label, n, f]) => (
-          <button key={label} type="button" disabled={!f && label !== "Mentor applications" && label !== "Contact messages"} onClick={() => (f ? show(f) : openTab(label === "Contact messages" ? "Messages" : "Mentors"))} className={cn(card, "p-4 text-left transition-colors enabled:hover:border-mute")}>
-            <span className="font-display block text-[2rem] leading-none font-medium text-paper tabular-nums">{n}</span>
-            <span className="mt-2 block text-[0.88rem] text-mute">{label}</span>
-          </button>
-        ))}
-      </div>
-      <div className="grid gap-5 lg:grid-cols-2">
-        <Daily title="Visits, last 30 days" noun="visits" rows={d.visitDays as Day[]} />
+    <div className="grid gap-8">
+      <section>
+        <h2 className="mb-3 text-[1.15rem] font-semibold">Needs you</h2>
+        {todo.length ? (
+          <ul className="divide-y divide-line rounded-[16px] border border-apricot/35 bg-apricot/[0.06] px-5">
+            {todo.map(([text, action, go]) => <li key={text} className="flex flex-wrap items-center justify-between gap-3 py-3.5"><span className="text-paper">{text}</span><button type="button" className={btn} aria-disabled={busy} onClick={go}>{action}</button></li>)}
+          </ul>
+        ) : <p className={cn(card, "text-soft")}>Nothing right now. All emails went out and no sign-up looks unusual.</p>}
+        <p aria-live="polite" className={cn("mt-3 text-apricot", !sending && "hidden")}>{sending}</p>
+      </section>
+      {groups.map(([heading, stats]) => (
+        <section key={heading}>
+          <h2 className="mb-3 text-[1.15rem] font-semibold">{heading}</h2>
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+            {stats.map(([label, n, go]) => (
+              <button key={label} type="button" disabled={!go} onClick={() => go?.()} className={cn(card, "p-4 text-left transition-colors enabled:hover:border-mute")}>
+                <span className="font-display block text-[2rem] leading-none font-medium text-paper tabular-nums">{n}</span>
+                <span className="mt-2 block text-[0.9rem] text-soft">{label}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      ))}
+      <div className="grid gap-5 xl:grid-cols-2">
         <Daily title="Sign-ups, last 30 days" noun="sign-ups" rows={d.days as Day[]} />
+        <Daily title="Visits, last 30 days" noun="visits" rows={d.visitDays as Day[]} />
       </div>
-      <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-5 xl:grid-cols-2">
         <TeamLinks rows={d.links as LinkRow[]} onPick={(link) => show({ link })} />
-        <Bars title="Where visitors came from, last 30 days" rows={d.visitSources as Count[]} />
-        <Bars title="First page they opened, last 30 days" rows={d.visitPages as Count[]} />
-        <Bars title="Grade" rows={d.grades as Count[]} onPick={(l) => show({ grade: l.replace("Grade ", "") })} />
-        <Bars title="Topics" rows={d.topics as Count[]} onPick={(l) => show({ topic: l })} />
-        <Bars title="How they heard" rows={d.heard as Count[]} onPick={(l) => show(l === "Not answered yet" ? { status: "unfinished" } : { heard: l })} />
-        <Bars title="City" rows={d.cities as Count[]} onPick={(l) => show({ city: l })} />
-        <Bars title="School" rows={d.schools as Count[]} onPick={(l) => show({ school: l })} />
-        <Bars title="Student welcome emails" rows={d.emails as Count[]} />
-        <Bars title="Mentor confirmation emails" rows={d.mentorEmails as Count[]} />
         <Bars title="Most friends invited" rows={(d.top as { name: string; n: number; referral_code: string }[]).map((x) => ({ label: `${x.name} (${x.referral_code})`, n: x.n }))} onPick={(l) => show({ q: l.match(/\((\w+)\)$/)?.[1] ?? l })} />
       </div>
+    </div>
+  );
+}
+
+const Loading = () => <p role="status" className="py-16 text-center text-mute">Loading…</p>;
+
+function useInsights(call: Call, days = 30) {
+  const [d, setD] = useState<Api | null>(null);
+  useEffect(() => {
+    let stop = false;
+    void call(`/api/admin/insights?days=${days}`).then((r) => !stop && setD(r));
+    return () => {
+      stop = true;
+    };
+  }, [call, days]);
+  return d;
+}
+const grid = "grid items-start gap-5 md:grid-cols-2";
+
+const RANGES: [number, string][] = [[7, "Last 7 days"], [30, "Last 30 days"], [90, "Last 90 days"], [365, "Last year"], [0, "All time"]];
+function Visitors({ call }: { call: Call }) {
+  const [days, setDays] = useState(30);
+  const d = useInsights(call, days);
+  const daily = (d?.daily as (Day & { joined: number })[]) ?? [];
+  const visits = daily.reduce((a, x) => a + x.n, 0), joined = daily.reduce((a, x) => a + x.joined, 0);
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-8">
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Time">
+        {RANGES.map(([n, label]) => <button key={n} type="button" aria-pressed={n === days} onClick={() => setDays(n)} className={cn(btn, n === days && "border-apricot text-apricot")}>{label}</button>)}
+      </div>
+      {!d ? <Loading /> : !d.ok ? <p role="alert" className="text-[#ff9f9f]">{d.error}</p> : (
+        <>
+          <p className="text-[1.05rem] text-soft"><strong className="text-paper">{visits}</strong> {visits === 1 ? "visit" : "visits"} and <strong className="text-paper">{joined}</strong> {joined === 1 ? "sign-up" : "sign-ups"} in this time.</p>
+          <div className="grid gap-5 xl:grid-cols-2">
+            <Daily title="Visits" noun="visits" rows={daily} />
+            <Daily title="Sign-ups" noun="sign-ups" rows={daily.map((x) => ({ day: x.day, n: x.joined }))} />
+          </div>
+          <div className={grid}>
+            <Bars title="Where they came from" rows={d.sources as Count[]} />
+            <Bars title="First page they opened" rows={d.pages as Count[]} />
+          </div>
+        </>
+      )}
+      <Part title="Every day, page and place (all time)"><Table key="visits" call={call} name="visits" empty="No visits counted yet." /></Part>
+    </div>
+  );
+}
+
+function StudentNumbers({ call, show }: { call: Call; show: (f: Record<string, string>) => void }) {
+  const d = useInsights(call);
+  if (!d) return <Loading />;
+  if (!d.ok) return <p role="alert" className="text-[#ff9f9f]">{d.error}</p>;
+  return (
+    <div className={grid}>
+      <Bars title="How far they got" rows={d.steps as Count[]} onPick={(l) => show({ status: l.startsWith("Finished") ? "finished" : "unfinished" })} />
+      <Bars title="Grade" rows={d.grades as Count[]} onPick={(l) => show({ grade: l.startsWith("Other") ? "Other" : l.replace("Grade ", "") })} />
+      <Bars title="Topics they like" rows={d.topics as Count[]} onPick={(l) => show({ topic: l })} />
+      <Bars title="How they heard about Lattic" rows={d.heard as Count[]} onPick={(l) => show(l === "Not answered yet" ? { status: "unfinished" } : { heard: l })} />
+      <Bars title="City" rows={d.cities as Count[]} onPick={(l) => show({ city: l })} />
+      <Bars title="School" rows={d.schools as Count[]} onPick={(l) => show({ school: l })} />
+      <Bars title="Joined from a team link" rows={d.links as Count[]} onPick={(l) => show({ link: l })} />
+      <Bars title="App or website they came from" rows={d.cameFrom as Count[]} />
+      <Bars title="Country of their mobile number" rows={d.countries as Count[]} />
+      <Bars title={'What they typed under "Other"'} rows={d.heardOther as Count[]} />
+    </div>
+  );
+}
+
+function MentorNumbers({ call }: { call: Call }) {
+  const d = useInsights(call);
+  if (!d) return <Loading />;
+  if (!d.ok) return <p role="alert" className="text-[#ff9f9f]">{d.error}</p>;
+  return (
+    <div className={grid}>
+      <Bars title="Stage" rows={d.degrees as Count[]} />
+      <Bars title="Hours a week" rows={d.hours as Count[]} />
+      <Bars title="Research field" rows={d.fields as Count[]} />
+      <Bars title="Institution" rows={d.institutions as Count[]} />
+      <Bars title="Emails to mentors" rows={d.mentorEmails as Count[]} />
+    </div>
+  );
+}
+
+const FILES: [string, string, string][] = [
+  ["students", "All students", "Every detail about every student on the list"],
+  ["team-links", "Team links", "Opened, joined and finished, for each person"],
+  ["visits", "Visits", "Totals for each day, page and place"],
+  ["inviters", "Students who invited friends", "With how many friends count"],
+  ["invites", "Every friend who joined", "Who invited whom"],
+  ["questions", "Research questions", "With the student's name, grade and topics"],
+  ["mentors", "Mentor applications", "Full answers"],
+  ["messages", "Contact messages", "Everything from the contact page"],
+  ["emails", "Student emails", "Every email and what happened to it"],
+  ["mentor-emails", "Mentor emails", "Every email and what happened to it"],
+  ["activity", "Admin activity", "What was done here, and when"],
+];
+function Downloads() {
+  return (
+    <div className="grid gap-6">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-[16px] border border-apricot/35 bg-apricot/[0.06] p-5">
+        <p className="max-w-[56ch] text-soft"><strong className="text-paper">Everything at once.</strong> One ZIP file with all the lists below, including removed students. Good for a weekly backup.</p>
+        <a className="inline-flex items-center gap-2 rounded-[10px] bg-apricot px-5 py-3 font-semibold text-ink" href="/api/admin/export/everything" download><Download size={16} aria-hidden="true" />Download everything</a>
+      </div>
+      <p className="max-w-[70ch] text-soft">These files hold students&apos; names, emails and mobile numbers, and most of them are under 18. Share them only with team members who need them, never in a group chat or a public link.</p>
+      <ul className="divide-y divide-line rounded-[16px] border border-line bg-surface px-5">
+        {FILES.map(([k, label, about]) => (
+          <li key={k} className="flex flex-wrap items-center justify-between gap-3 py-3.5">
+            <span><span className="block font-medium text-paper">{label}</span><span className="text-[0.92rem] text-mute">{about}</span></span>
+            <a className={btn} href={`/api/admin/export/${k}${k === "students" ? "?status=all" : ""}`} download aria-label={`Download ${label}`}><Download size={15} aria-hidden="true" />Download</a>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -241,13 +438,14 @@ function Daily({ title, noun, rows }: { title: string; noun: string; rows: Day[]
 }
 
 function Bars({ title, rows, onPick }: { title: string; rows: Count[]; onPick?: (label: string) => void }) {
+  const [all, setAll] = useState(false);
   const max = Math.max(1, ...rows.map((r) => r.n));
   return (
     <section className={card}>
       <h2 className="font-semibold">{title}</h2>
       {!rows.length && <p className="mt-3 text-[0.95rem] text-mute">Nothing yet.</p>}
       <ul className="mt-3 grid gap-2.5">
-        {rows.map((r) => {
+        {(all ? rows : rows.slice(0, 10)).map((r) => {
           const inner = (
             <>
               <span className="flex justify-between gap-3 text-[0.92rem]"><span className="min-w-0 truncate text-soft">{r.label}</span><span className="font-semibold tabular-nums">{r.n}</span></span>
@@ -257,6 +455,7 @@ function Bars({ title, rows, onPick }: { title: string; rows: Count[]; onPick?: 
           return <li key={r.label}>{onPick ? <button type="button" className="block w-full text-left" onClick={() => onPick(r.label)}>{inner}</button> : inner}</li>;
         })}
       </ul>
+      {rows.length > 10 && <button type="button" className="mt-4 text-[0.92rem] font-medium text-apricot" onClick={() => setAll(!all)}>{all ? "Show fewer" : `Show all ${rows.length}`}</button>}
     </section>
   );
 }
@@ -286,6 +485,7 @@ function Students({ call, start }: { call: Call; start: Record<string, string> }
   const [d, setD] = useState<Api | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const [round, setRound] = useState(0);
+  const [full, setFull] = useState(false);
   const params = new URLSearchParams(Object.entries(f).filter(([, v]) => v)).toString();
 
   useEffect(() => {
@@ -318,8 +518,8 @@ function Students({ call, start }: { call: Call; start: Record<string, string> }
   const rows = (d?.rows as Dict[]) ?? [];
   return (
     <div>
-      <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-7">
-        <div className="relative sm:col-span-2 lg:col-span-1">
+      <div className="grid gap-2.5 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
+        <div className="relative sm:col-span-2 md:col-span-3 xl:col-span-2">
           <Search size={16} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-mute" aria-hidden="true" />
           <input aria-label="Search students" placeholder="Search anything" value={typed} onChange={(e) => setTyped(e.target.value)} className={cn(control, "py-2.5 pl-10")} />
         </div>
@@ -336,12 +536,26 @@ function Students({ call, start }: { call: Call; start: Record<string, string> }
       )}
       <div className="my-4 flex flex-wrap items-center justify-between gap-3">
         <p aria-live="polite" className="text-mute">{d ? (d.ok ? `${d.total} ${d.total === 1 ? "student" : "students"}` : d.error) : "Loading…"}</p>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className={btn} aria-pressed={full} onClick={() => setFull(!full)}>{full ? "Show main details" : "Show every detail"}</button>
           <button type="button" className={btn} onClick={() => setRound((x) => x + 1)}><RefreshCw size={15} aria-hidden="true" />Refresh</button>
           <a className={btn} href={`/api/admin/export/students?${params}`} download><Download size={15} aria-hidden="true" />Download this list</a>
         </div>
       </div>
       <div className="overflow-x-auto rounded-[16px] border border-line [scrollbar-color:#2a2e37_transparent]">
+        {full ? (
+          <table className="w-max border-collapse text-left text-[0.92rem]">
+            <thead className="bg-surface text-mute"><tr><th scope="col" className="sticky left-0 bg-surface px-3.5 py-3 font-medium">Student</th>{LABELS.map(([k, l]) => <th key={k} scope="col" className="px-3.5 py-3 font-medium whitespace-nowrap">{l}</th>)}</tr></thead>
+            <tbody>
+              {rows.map((s) => (
+                <tr key={String(s.id)} onClick={() => setOpen(String(s.id))} className="cursor-pointer border-t border-line align-top hover:bg-surface">
+                  <td className="sticky left-0 bg-ink px-3.5 py-3"><button type="button" className="text-left font-semibold whitespace-nowrap text-paper">{String(s.name)}</button></td>
+                  {LABELS.map(([k]) => <td key={k} className={cn("max-w-[320px] px-3.5 py-3 break-words text-soft", (k === "id" || k.endsWith("_at")) && "whitespace-nowrap max-w-none")}>{k.endsWith("_at") ? when(s[k]) || "—" : say(s[k])}</td>)}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
         <table className="w-full min-w-[980px] border-collapse text-left text-[0.92rem]">
           <thead className="bg-surface text-mute">
             <tr>{["Student", "Grade", "City", "School", "Topics", "Friends", "Heard from", "Joined", "Status"].map((h) => <th key={h} scope="col" className="px-3.5 py-3 font-medium whitespace-nowrap">{h}</th>)}</tr>
@@ -362,6 +576,7 @@ function Students({ call, start }: { call: Call; start: Record<string, string> }
             ))}
           </tbody>
         </table>
+        )}
         {d?.ok && !rows.length && <p className="p-10 text-center text-mute">No students match this.</p>}
       </div>
       <Pager page={page} pages={(d?.pages as number) ?? 1} onPage={setPage} />
@@ -385,7 +600,7 @@ const LABELS: [string, string][] = [
   ["email", "Email"], ["phone", "Mobile"], ["phone_country", "Mobile country"], ["grade", "Grade"], ["grade_other", "Grade, if other"], ["city", "City"], ["school", "School"], ["topics", "Topics"], ["question", "Their question"],
   ["heard_from", "Heard from"], ["heard_other", "Heard from, if other"], ["referral_code", "Their invite code"], ["friends", "Friends who count"], ["invited_by", "Invited by"], ["invited_by_code", "Inviter's code"], ["referred_code", "Code they arrived with"],
   ["created_at", "Joined"], ["completed_at", "Finished step 2"], ["updated_at", "Last change"], ["email_status", "Welcome email"], ["bounced_at", "Email bounced"], ["removed_at", "Removed"], ["consent_text", "Agreed to"], ["consent_at", "Agreed on"],
-  ["source", "Link details"], ["network_id", "Network fingerprint"], ["flags", "Flags"], ["admin_note", "Admin note"], ["id", "Database ID"],
+  ["team_link", "Team link"], ["came_from", "App or website they came from"], ["source", "All link details"], ["network_id", "Network fingerprint"], ["flags", "Flags"], ["admin_note", "Admin note"], ["id", "Database ID"],
 ];
 
 function StudentDetail({ id, call, onOpen, onClose, onChanged }: { id: string; call: Call; onOpen: (id: string) => void; onClose: () => void; onChanged: () => void }) {
@@ -487,8 +702,18 @@ function Sub({ title, children }: { title: string; children: React.ReactNode[] }
   );
 }
 
-/** Emails, mentor applications and activity: every column, straight from the database. */
-function Table({ call, name, empty, actions = false }: { call: Call; name: string; empty: string; actions?: boolean }) {
+/** Any list: every column, straight from the database, with search and a download. */
+function Table({ call, name, empty, actions = false, onRow, rowLabel }: { call: Call; name: string; empty: string; actions?: boolean; onRow?: (r: Dict) => void; rowLabel?: string }) {
+  const [page, setPage] = useState(1);
+  const [typed, setTyped] = useState("");
+  const [q, setQ] = useState("");
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      setQ(typed.trim());
+      setPage(1);
+    }, 300);
+    return () => window.clearTimeout(t);
+  }, [typed]);
   const [round, setRound] = useState(0);
   const [message, setMessage] = useState("");
   const [sure, setSure] = useState("");
@@ -499,30 +724,34 @@ function Table({ call, name, empty, actions = false }: { call: Call; name: strin
     setSure("");
     setRound((x) => x + 1);
   };
-  const [page, setPage] = useState(1);
   const [d, setD] = useState<Api | null>(null);
   useEffect(() => {
     let stop = false;
-    void call(`/api/admin/table/${name}?page=${page}`).then((r) => !stop && setD(r));
+    void call(`/api/admin/table/${name}?page=${page}&q=${encodeURIComponent(q)}`).then((r) => !stop && setD(r));
     return () => {
       stop = true;
     };
-  }, [call, name, page, round]);
+  }, [call, name, page, q, round]);
   const rows = (d?.rows as Dict[]) ?? [];
   const cols = rows.length ? Object.keys(rows[0]) : [];
-  const title = (c: string) => (c === "at" ? "Time" : c.replace(/_/g, " ").replace(/^./, (x) => x.toUpperCase()));
   return (
     <div>
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <p aria-live="polite" className="text-mute">{d ? (d.ok ? `${d.total} in total` : d.error) : "Loading…"}</p>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5">
+          <div className="relative w-[min(300px,80vw)]">
+            <Search size={16} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-mute" aria-hidden="true" />
+            <input aria-label="Search this list" placeholder="Search this list" value={typed} onChange={(e) => setTyped(e.target.value)} className={cn(control, "py-2.5 pl-10")} />
+          </div>
+          <p aria-live="polite" className="text-mute">{d ? (d.ok ? `${d.total} ${q ? "found" : "in total"}` : d.error) : "Loading…"}</p>
+        </div>
         <a className={btn} href={`/api/admin/export/${name}`} download><Download size={15} aria-hidden="true" />Download</a>
       </div>
       {message && <p role="status" className="mb-4 text-apricot">{message}</p>}
       <div className="overflow-x-auto rounded-[16px] border border-line [scrollbar-color:#2a2e37_transparent]">
         {rows.length > 0 && (
           <table className="w-full border-collapse text-left text-[0.9rem]">
-            <thead className="bg-surface text-mute"><tr>{cols.map((c) => <th key={c} scope="col" className="px-3.5 py-3 font-medium whitespace-nowrap">{title(c)}</th>)}{actions && <th scope="col" className="px-3.5 py-3 font-medium">Actions</th>}</tr></thead>
-            <tbody>{rows.map((r, i) => <tr key={i} className="border-t border-line align-top">{cols.map((c) => <td key={c} className="max-w-[340px] min-w-[110px] px-3.5 py-3 break-words text-soft">{c === "at" || c.endsWith("_at") ? when(r[c]) : say(r[c])}</td>)}{actions && (
+            <thead className="bg-surface text-mute"><tr>{cols.map((c) => <th key={c} scope="col" className="px-3.5 py-3 font-medium whitespace-nowrap">{title(c)}</th>)}{(actions || onRow) && <th scope="col" className="px-3.5 py-3 font-medium">Actions</th>}</tr></thead>
+            <tbody>{rows.map((r, i) => <tr key={i} className="border-t border-line align-top">{cols.map((c) => <td key={c} className={cn("px-3.5 py-3 break-words text-soft", !/^id$|_id$/.test(c) && "max-w-[340px]", LONG.has(c) ? "min-w-[280px]" : "min-w-[90px]")}><Cell name={c} value={r[c]} /></td>)}{onRow && <td className="px-3.5 py-2"><button type="button" className={cn(btn, "whitespace-nowrap")} onClick={() => onRow(r)}>{rowLabel}</button></td>}{actions && (
               <td className="px-3.5 py-3">
                 <div className="flex w-max flex-col gap-2">
                   <button type="button" className={btn} onClick={() => void act(String(r.id), "send email")}>{name === "messages" ? "Email it to us again" : "Send email again"}</button>
@@ -532,9 +761,19 @@ function Table({ call, name, empty, actions = false }: { call: Call; name: strin
             )}</tr>)}</tbody>
           </table>
         )}
-        {d?.ok && !rows.length && <p className="p-10 text-center text-mute">{empty}</p>}
+        {d?.ok && !rows.length && <p className="p-10 text-center text-mute">{q ? "Nothing matches this search." : empty}</p>}
       </div>
       <Pager page={page} pages={(d?.pages as number) ?? 1} onPage={setPage} />
     </div>
   );
+}
+
+const LONG = new Set(["why", "message", "question", "agreed_to", "detail", "subject"]);
+/** Dates, emails and web links are shown so they can be used, not only read. */
+function Cell({ name, value }: { name: string; value: unknown }) {
+  if (name === "at" || name.endsWith("_at")) return <span className="whitespace-nowrap">{when(value) || "—"}</span>;
+  if (name === "profile_url" && typeof value === "string" && /^https?:\/\//i.test(value)) return <a className="text-apricot underline underline-offset-4" href={value} target="_blank" rel="noopener noreferrer">{value}</a>;
+  if (name === "id" || name.endsWith("_id") || name.startsWith("last_") || name === "date") return <span className="whitespace-nowrap">{say(value)}</span>;
+  if (name === "email" && value) return <a className="underline decoration-line underline-offset-4 hover:text-paper" href={`mailto:${value}`}>{String(value)}</a>;
+  return <>{say(value)}</>;
 }

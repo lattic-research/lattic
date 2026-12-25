@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { mentorQuery, one, query } from "./db";
 import { json, newSixDigitCode, newToken, sameOrigin, sha256 } from "./security";
 import { emailConnected, sendAdminCode } from "./email";
+import { linkName, TEAM_LINKS, type TeamLink } from "@/lib/team-links";
 
 /** The only address that can open the admin page. On purpose this is in the code, not a setting. */
 export const ADMIN_EMAIL = "research.lattic@gmail.com";
@@ -83,7 +84,7 @@ export async function log(action: string, studentId: string | null = null, detai
 export const STUDENT_SELECT = `
   SELECT s.id, s.created_at, s.updated_at, s.completed_at, s.name, s.email, s.grade, s.grade_other, s.city, s.school, s.topics, s.question,
          s.phone_country, s.phone, s.heard_from, s.heard_other, s.referral_code, s.referred_by, s.referred_code, i.name AS invited_by,
-         i.referral_code AS invited_by_code, coalesce(fr.n, 0)::int AS friends, s.consent_text, s.consent_at, s.source, s.network_id, s.flags,
+         i.referral_code AS invited_by_code, coalesce(fr.n, 0)::int AS friends, s.source->>'link' AS team_link, s.source->>'referrer' AS came_from, s.consent_text, s.consent_at, s.source, s.network_id, s.flags,
          s.bounced_at, s.removed_at, s.admin_note,
          (SELECT e.status FROM lattic.emails e WHERE e.student_id=s.id AND e.kind='welcome' ORDER BY e.created_at DESC LIMIT 1) AS email_status
   FROM lattic.students s
@@ -122,17 +123,51 @@ export function studentFilters(params: URLSearchParams) {
   return { where: where.length ? `WHERE ${where.join(" AND ")}` : "", values, order: `ORDER BY ${SORTS[params.get("sort") ?? ""] ?? SORTS.newest}` };
 }
 
+/** One row per team link, including the ones nobody has used yet. The names come from our own code, never from a visitor. */
+const LINK_ROWS = (Object.keys(TEAM_LINKS) as TeamLink[]).map((k) => `('${k}','${linkName(k).replaceAll("'", "''")}')`).join(",");
+const COUNTS = "f.removed_at IS NULL AND f.bounced_at IS NULL";
+
+/**
+ * Every list on the admin page, apart from the students themselves. Each can be searched and downloaded.
+ * `order` uses the names of the columns in `sql`.
+ */
 export const TABLES = {
-  emails: { read: query, sql: "SELECT e.created_at, e.updated_at, e.kind, e.to_email, e.subject, e.status, e.error, e.provider_id, e.student_id, s.name AS student FROM lattic.emails e LEFT JOIN lattic.students s ON s.id=e.student_id ORDER BY e.created_at DESC" },
+  "team-links": {
+    read: query,
+    order: "joined DESC, opened DESC, link",
+    sql: `SELECT 'lattic.in/' || l.k AS link, coalesce(v.n,0)::int AS opened, coalesce(j.joined,0)::int AS joined, coalesce(j.finished,0)::int AS finished_both_steps,
+          CASE WHEN coalesce(v.n,0) > 0 THEN round(100.0 * coalesce(j.joined,0) / v.n)::int || '%' END AS joined_out_of_opened, v.last_day AS last_opened, j.last_at AS last_joined_at
+          FROM (VALUES ${LINK_ROWS}) l(k, label)
+          LEFT JOIN (SELECT source, sum(n) AS n, to_char(max(day),'DD Mon YYYY') AS last_day FROM lattic.visits GROUP BY 1) v ON v.source = l.label
+          LEFT JOIN (SELECT source->>'link' AS k, count(*) AS joined, count(completed_at) AS finished, max(created_at) AS last_at FROM lattic.students WHERE removed_at IS NULL GROUP BY 1) j ON j.k = l.k`,
+  },
+  visits: { read: query, order: "date DESC, visits DESC, first_page", sql: "SELECT to_char(day,'YYYY-MM-DD') AS date, CASE page WHEN '/' THEN 'Home' ELSE initcap(substr(page,2)) END AS first_page, source AS came_from, n AS visits FROM lattic.visits" },
+  inviters: {
+    read: query,
+    order: "friends_who_count DESC, name",
+    sql: `SELECT r.name, r.email, r.referral_code AS invite_code, count(*) FILTER (WHERE ${COUNTS})::int AS friends_who_count, count(*)::int AS everyone_who_joined,
+          CASE WHEN count(*) FILTER (WHERE ${COUNTS}) >= 3 THEN 'Yes' ELSE 'No' END AS priority_access, max(f.created_at) AS last_friend_joined_at, r.id AS student_id
+          FROM lattic.students f JOIN lattic.students r ON r.id = f.referred_by WHERE r.removed_at IS NULL GROUP BY r.id`,
+  },
+  invites: {
+    read: query,
+    order: "created_at DESC",
+    sql: `SELECT f.created_at, f.name AS new_student, f.email AS new_student_email, r.name AS invited_by, r.email AS invited_by_email, r.referral_code AS invite_code,
+          CASE WHEN ${COUNTS} THEN 'Yes' WHEN f.removed_at IS NOT NULL THEN 'No, removed' ELSE 'No, email bounced' END AS counts, f.flags, f.id AS student_id
+          FROM lattic.students f JOIN lattic.students r ON r.id = f.referred_by`,
+  },
+  questions: { read: query, order: "created_at DESC", sql: "SELECT s.question, s.topics, s.name, CASE s.grade WHEN 'Other' THEN s.grade_other ELSE 'Grade ' || s.grade END AS grade, s.school, s.city, s.email, s.created_at, s.id AS student_id FROM lattic.students s WHERE s.question IS NOT NULL AND s.removed_at IS NULL" },
   mentors: {
     read: mentorQuery,
-    sql: `SELECT m.id, m.created_at, m.name, m.email, m.institution, m.degree, m.field, m.hours, m.profile_url, m.why, m.commit_text AS agreed_to, m.bounced_at,
-          (SELECT e.status FROM lattic.mentor_emails e WHERE lower(e.to_email)=lower(m.email) ORDER BY e.created_at DESC LIMIT 1) AS email_status
-          FROM lattic.mentor_applications m ORDER BY m.created_at DESC`,
+    order: "created_at DESC",
+    sql: `SELECT m.created_at, m.name, m.email, m.institution, m.degree, m.field, m.hours, m.profile_url, m.why, m.commit_text AS agreed_to,
+          (SELECT e.status FROM lattic.mentor_emails e WHERE lower(e.to_email)=lower(m.email) ORDER BY e.created_at DESC LIMIT 1) AS email_status, m.bounced_at, m.id
+          FROM lattic.mentor_applications m`,
   },
-  "mentor-emails": { read: mentorQuery, sql: "SELECT e.created_at, e.updated_at, e.kind, e.to_email, e.subject, e.status, e.error, e.provider_id, e.mentor_id, m.name AS mentor FROM lattic.mentor_emails e JOIN lattic.mentor_applications m ON m.id=e.mentor_id ORDER BY e.created_at DESC" },
-  messages: { read: query, sql: "SELECT id, created_at, name, email, who, message, email_status FROM lattic.contact_messages ORDER BY created_at DESC" },
-  activity: { read: query, sql: "SELECT l.at, l.action, l.student_id, s.name AS student, l.detail FROM lattic.admin_log l LEFT JOIN lattic.students s ON s.id=l.student_id ORDER BY l.id DESC" },
+  messages: { read: query, order: "created_at DESC", sql: "SELECT created_at, name, email, who, message, email_status, id FROM lattic.contact_messages" },
+  emails: { read: query, order: "created_at DESC", sql: "SELECT e.created_at, e.kind, e.status, e.to_email, s.name AS student, e.subject, e.error, e.updated_at, e.provider_id, e.student_id FROM lattic.emails e LEFT JOIN lattic.students s ON s.id=e.student_id" },
+  "mentor-emails": { read: mentorQuery, order: "created_at DESC", sql: "SELECT e.created_at, e.kind, e.status, e.to_email, m.name AS mentor, e.subject, e.error, e.updated_at, e.provider_id, e.mentor_id FROM lattic.mentor_emails e JOIN lattic.mentor_applications m ON m.id=e.mentor_id" },
+  activity: { read: query, order: "at DESC", sql: "SELECT l.at, l.action, s.name AS student, l.detail, l.student_id FROM lattic.admin_log l LEFT JOIN lattic.students s ON s.id=l.student_id" },
 } as const;
 
 /** Mentors who never got their confirmation email. */

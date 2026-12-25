@@ -289,7 +289,7 @@ export const TEAM: Person[] = [
   { name: "Rayyan", role: "Chief Operating Officer (COO)", photo: "/team/rayyan.jpg" },
   { name: "Manan Bhambhani", role: "Head of Marketing", photo: "/team/manan.jpg", linkedin: "https://www.linkedin.com/in/manan-bhambhani-102i29042/" },
   { name: "Ayaan Chawla", role: "Head of Curriculum Design", photo: "/team/ayaan.jpg", linkedin: "https://www.linkedin.com/in/ayaan-chawla-428353361/" },
-  { name: "Anya Aggarwal", role: "Head of Design", linkedin: "https://www.linkedin.com/in/anyaaggarwal301009/" },
+  { name: "Anya Aggarwal", role: "Head of Design", photo: "/team/anya.jpg", linkedin: "https://www.linkedin.com/in/anyaaggarwal301009/" },
   { name: "Amika Mittal", role: "Head of Mentor Relations", photo: "/team/amika.jpg", linkedin: "https://www.linkedin.com/in/amika-mittal/" },
 ];
 
