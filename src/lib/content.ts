@@ -290,7 +290,7 @@ export const TEAM: Person[] = [
   { name: "Manas", role: "Vice President", line: "Works with Naman to lead Lattic.", linkedin: "https://www.linkedin.com/in/manas-gakkar-366a47309/" },
   { name: "Rayyan", role: "COO", line: "Keeps everything running on time." },
   { name: "Deepanshu Gupta", role: "CTO", line: "Builds and runs the website.", linkedin: "https://www.linkedin.com/in/deepanshugupta30/" },
-  { name: "Manan Bhambhani", role: "Head of Marketing", line: "Helps more students hear about Lattic." },
+  { name: "Manan Bhambhani", role: "Head of Marketing", line: "Helps more students hear about Lattic.", linkedin: "https://www.linkedin.com/in/manan-bhambhani-102i29042/" },
   { name: "Ayaan Chawla", role: "Head of Curriculum Design", line: "Shapes what you learn in the 8 weeks.", linkedin: "https://www.linkedin.com/in/ayaan-chawla-428353361/" },
   { name: "Anya Aggarwal", role: "Head of Design", line: "Shapes how Lattic looks.", linkedin: "https://www.linkedin.com/in/anyaaggarwal301009/" },
   { name: "Amika Mittal", role: "Head of Mentor Relations", line: "Finds our mentors and supports them.", linkedin: "https://www.linkedin.com/in/amika-mittal/" },
