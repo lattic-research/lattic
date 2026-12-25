@@ -95,3 +95,12 @@ CREATE TABLE IF NOT EXISTS lattic.contact_messages (
   email_status text NOT NULL DEFAULT 'not sent'   -- did it also reach the team's inbox?
 );
 CREATE INDEX IF NOT EXISTS contact_created_idx ON lattic.contact_messages (created_at DESC);
+
+-- How many visits the site gets. Only totals: nothing here says who visited.
+CREATE TABLE IF NOT EXISTS lattic.visits (
+  day date NOT NULL,
+  page text NOT NULL,
+  source text NOT NULL,
+  n integer NOT NULL DEFAULT 1,
+  PRIMARY KEY (day, page, source)
+);

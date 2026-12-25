@@ -130,8 +130,7 @@ function Overview({ call, show, openTab }: { call: Call; show: (f: Record<string
   if (!d.ok) return <p role="alert" className="py-16 text-center text-[#ff9f9f]">{d.error}</p>;
 
   const t = d.totals as Record<string, number>;
-  const days = d.days as { day: string; n: number }[];
-  const max = Math.max(1, ...days.map((x) => x.n));
+  const v = d.visits as Record<string, number>;
   const unsent = d.unsent as number;
   const mentorsWaiting = d.mentorsWaiting as number;
   const sendAll = async (who: "students" | "mentors") => {
@@ -157,6 +156,7 @@ function Overview({ call, show, openTab }: { call: Call; show: (f: Record<string
     ["On the waitlist", t.total, {}], ["Joined today", t.today, null], ["Last 7 days", t.week, null], ["Stopped after step 1", t.unfinished, { status: "unfinished" }],
     ["Invited by a friend", t.invited, { status: "invited" }], ["Priority access", t.priority, { status: "priority" }], ["Needs a look", t.flagged, { status: "flagged" }], ["Email bounced", t.bounced, { status: "bounced" }],
     ["Removed", t.removed, { status: "removed" }], ["Mentor applications", d.mentors as number, null], ["Contact messages", d.messages as number, null],
+    ["Visits today", v.today, null], ["Visits, last 7 days", v.week, null], ["All visits since counting began", v.total, null],
   ];
   return (
     <div className="grid gap-5">
@@ -183,14 +183,13 @@ function Overview({ call, show, openTab }: { call: Call; show: (f: Record<string
           </button>
         ))}
       </div>
-      <figure className={cn(card, "m-0")}>
-        <figcaption className="font-semibold">Sign-ups, last 30 days</figcaption>
-        <div className="mt-5 flex h-[140px] items-end gap-[3px]" role="img" aria-label={`Daily sign-ups. Busiest day: ${max}. Today: ${t.today}.`}>
-          {days.map((x) => <span key={x.day} title={`${x.day}: ${x.n}`} className="min-w-0 flex-1 rounded-t-[3px] bg-apricot" style={{ height: `${Math.max(x.n ? 4 : 1, (x.n / max) * 100)}%`, opacity: x.n ? 1 : 0.25 }} />)}
-        </div>
-        <div className="mt-2 flex justify-between text-[0.82rem] text-mute"><span>{days[0]?.day}</span><span>Busiest day: {max}</span><span>Today</span></div>
-      </figure>
+      <div className="grid gap-5 lg:grid-cols-2">
+        <Daily title="Visits, last 30 days" noun="visits" rows={d.visitDays as Day[]} />
+        <Daily title="Sign-ups, last 30 days" noun="sign-ups" rows={d.days as Day[]} />
+      </div>
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <Bars title="Where visitors came from, last 30 days" rows={d.visitSources as Count[]} />
+        <Bars title="First page they opened, last 30 days" rows={d.visitPages as Count[]} />
         <Bars title="Grade" rows={d.grades as Count[]} onPick={(l) => show({ grade: l.replace("Grade ", "") })} />
         <Bars title="Topics" rows={d.topics as Count[]} onPick={(l) => show({ topic: l })} />
         <Bars title="How they heard" rows={d.heard as Count[]} onPick={(l) => show(l === "Not answered yet" ? { status: "unfinished" } : { heard: l })} />
@@ -201,6 +200,20 @@ function Overview({ call, show, openTab }: { call: Call; show: (f: Record<string
         <Bars title="Most friends invited" rows={(d.top as { name: string; n: number; referral_code: string }[]).map((x) => ({ label: `${x.name} (${x.referral_code})`, n: x.n }))} onPick={(l) => show({ q: l.match(/\((\w+)\)$/)?.[1] ?? l })} />
       </div>
     </div>
+  );
+}
+
+type Day = { day: string; n: number };
+function Daily({ title, noun, rows }: { title: string; noun: string; rows: Day[] }) {
+  const max = Math.max(0, ...rows.map((x) => x.n));
+  return (
+    <figure className={cn(card, "m-0 min-w-0")}>
+      <figcaption className="font-semibold">{title}</figcaption>
+      <div className="mt-5 flex h-[140px] items-end gap-[3px]" role="img" aria-label={`Daily ${noun}. Busiest day: ${max}. Today: ${rows.at(-1)?.n ?? 0}.`}>
+        {rows.map((x) => <span key={x.day} title={`${x.day}: ${x.n}`} className="min-w-0 flex-1 rounded-t-[3px] bg-apricot" style={{ height: `${Math.max(x.n ? 4 : 1, (x.n / Math.max(1, max)) * 100)}%`, opacity: x.n ? 1 : 0.25 }} />)}
+      </div>
+      <div className="mt-2 flex justify-between text-[0.82rem] text-mute"><span>{rows[0]?.day}</span><span>Busiest day: {max}</span><span>Today</span></div>
+    </figure>
   );
 }
 

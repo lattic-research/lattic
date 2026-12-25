@@ -32,6 +32,12 @@ export const GET = guarded(async () => {
     mentorOne(`SELECT count(DISTINCT lower(m.email))::int AS n ${MENTORS_WAITING}`),
   ]);
   const messages = await one("SELECT count(*)::int AS n FROM lattic.contact_messages");
+  const [visits, visitDays, visitSources, visitPages] = await Promise.all([
+    one(`SELECT coalesce(sum(n) FILTER (WHERE day=${DAY}),0)::int AS today, coalesce(sum(n) FILTER (WHERE day > ${DAY}-7),0)::int AS week, coalesce(sum(n),0)::int AS total FROM lattic.visits`),
+    query(`SELECT to_char(d,'YYYY-MM-DD') AS day, (SELECT coalesce(sum(n),0)::int FROM lattic.visits v WHERE v.day=d::date) AS n FROM generate_series(${DAY}-29, ${DAY}, interval '1 day') d`),
+    query(`SELECT source AS label, sum(n)::int AS n FROM lattic.visits WHERE day > ${DAY}-30 GROUP BY 1 ORDER BY 2 DESC, 1`),
+    query(`SELECT CASE page WHEN '/' THEN 'Home' ELSE initcap(substr(page,2)) END AS label, sum(n)::int AS n FROM lattic.visits WHERE day > ${DAY}-30 GROUP BY 1 ORDER BY 2 DESC, 1`),
+  ]);
   const unsent = await one(`SELECT count(*)::int AS n ${LIVE} AND s.bounced_at IS NULL AND NOT EXISTS (SELECT 1 FROM lattic.emails e WHERE e.student_id=s.id AND e.kind='welcome' AND e.status IN ('sent','delivered','complained','bounced'))`);
-  return json({ ok: true, totals, days, grades, topics, heard, cities, schools, emails, mentors: mentors?.n, messages: messages?.n, mentorEmails, mentorsWaiting: mentorsWaiting?.n, top, unsent: unsent?.n, emailConnected: emailConnected() });
+  return json({ ok: true, totals, visits, visitDays, visitSources, visitPages, days, grades, topics, heard, cities, schools, emails, mentors: mentors?.n, messages: messages?.n, mentorEmails, mentorsWaiting: mentorsWaiting?.n, top, unsent: unsent?.n, emailConnected: emailConnected() });
 });
