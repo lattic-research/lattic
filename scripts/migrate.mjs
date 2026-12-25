@@ -55,29 +55,6 @@ try {
     }
     if (rows.length) console.log(`[db] moved ${rows.length} mentor application(s) to the mentor database`);
   }
-
-  // One-time fresh start before launch: clears the test entries. The note on the visits table makes sure it runs once.
-  // The dates are just after the last test entry, so anything newer is kept.
-  const NOTE = "fresh start done";
-  const noted = async () => (await students.query("SELECT obj_description('lattic.visits'::regclass) AS n")).rows[0].n === NOTE;
-  await students.query("BEGIN");
-  await students.query("SELECT pg_advisory_xact_lock(7215541)");
-  if (!(await noted())) {
-    const cleared = {};
-    const clear = async (client, name, sql) => { cleared[name] = (await client.query(sql)).rowCount; };
-    await clear(mentors, "mentors", "DELETE FROM lattic.mentor_applications WHERE created_at < '2026-12-25 17:00+05:30'");
-    await clear(students, "messages", "DELETE FROM lattic.contact_messages WHERE created_at < '2026-12-25 17:00+05:30'");
-    await clear(students, "students", "DELETE FROM lattic.students WHERE created_at < '2026-12-24 00:00+05:30'");
-    await clear(students, "emails", "DELETE FROM lattic.emails WHERE student_id IS NULL");
-    await clear(students, "activity", "DELETE FROM lattic.admin_log");
-    await clear(students, "codes", "DELETE FROM lattic.admin_codes");
-    await clear(students, "sessions", "DELETE FROM lattic.admin_sessions");
-    await clear(students, "limits", "DELETE FROM lattic.rate_limits");
-    await clear(students, "visits", "DELETE FROM lattic.visits");
-    await students.query(`COMMENT ON TABLE lattic.visits IS '${NOTE}'`);
-    console.log("[db] fresh start:", JSON.stringify(cleared));
-  }
-  await students.query("COMMIT");
   console.log("[db] student and mentor databases are ready");
 } catch (err) {
   console.error("[db] could not prepare the databases:", err.message);
