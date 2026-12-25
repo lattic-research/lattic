@@ -49,7 +49,7 @@ Two Postgres (Neon) databases, so student and mentor details stay apart. Student
 | `DATABASE_URL` | Added by Neon |
 | `MENTOR_DATABASE_URL` | Optional. Only if the mentor database should live on another server |
 | `RESEND_API_KEY` | Turns emails on. Without it, sign-ups save, no emails go out and admin sign-in is off |
-| `EMAIL_FROM` | Sender, such as `Lattic <hello@yourdomain>` |
+| `EMAIL_FROM` | Sender, such as `Lattic <support@yourdomain>` |
 | `RESEND_WEBHOOK_SECRET` | Lets bounced addresses stop counting, and passes mail sent to any lattic.in address on to research.lattic@gmail.com. Webhook address: `/api/webhooks/resend`, with the `email.received` event switched on |
 | `NEXT_PUBLIC_WHATSAPP_URL` | Optional. Shows a WhatsApp link to students on the waitlist |
 | `NEXT_PUBLIC_SITE_URL` | Your real address, used in email links |

@@ -21,7 +21,7 @@ const LINKS = [
 
 function NavLinks({ pathname }: { pathname: string }) {
   return (
-    <ul className="flex gap-8 text-[0.95rem] font-medium">
+    <ul className="flex gap-5 text-[0.95rem] font-medium xl:gap-8">
       {LINKS.map((l) => (
         <li key={l.href}>
           <Link
@@ -85,6 +85,13 @@ export function SiteHeader() {
 
         <div className="flex items-center gap-2">
           <Link
+            href="/mentors#apply"
+            onClick={() => setOpen(false)}
+            className="hidden rounded-xl border border-line px-4 py-2.5 text-[0.92rem] font-semibold whitespace-nowrap text-paper transition-colors hover:border-apricot hover:text-apricot md:block"
+          >
+            Become a mentor
+          </Link>
+          <Link
             href={student ? `/my/${student}` : "/waitlist"}
             prefetch={student ? false : undefined}
             onClick={() => setOpen(false)}
@@ -124,6 +131,11 @@ export function SiteHeader() {
                   </Link>
                 </li>
               ))}
+              <li className="py-3 md:hidden">
+                <Link href="/mentors#apply" onClick={() => setOpen(false)} className="block rounded-xl border border-line px-4 py-3 text-center text-base font-semibold text-paper hover:border-apricot hover:text-apricot">
+                  Become a mentor
+                </Link>
+              </li>
             </ul>
           </Container>
         </nav>

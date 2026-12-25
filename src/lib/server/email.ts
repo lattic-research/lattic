@@ -5,7 +5,7 @@ import { FRIENDS_FOR_PRIORITY, firstName } from "@/lib/waitlist";
 /**
  * Email, through Resend. Needs two settings in Vercel:
  *   RESEND_API_KEY  the key from resend.com
- *   EMAIL_FROM      for example: Lattic <hello@yourdomain>
+ *   EMAIL_FROM      for example: Lattic <support@yourdomain>
  * Until the key is there, sign-ups still save, and each welcome email is recorded as "not_connected" so the admin
  * page can send it later.
  */
@@ -170,7 +170,7 @@ export async function sendContact(id: string): Promise<string> {
 }
 
 /**
- * Mail sent to any @lattic.in address, such as a reply to hello@lattic.in, lands in Resend. This passes it on to the team's
+ * Mail sent to any @lattic.in address, such as a reply to support@lattic.in, lands in Resend. This passes it on to the team's
  * Gmail, where Reply answers the person who wrote. Returns false when it should be tried again.
  */
 export async function forwardReceived(id: string): Promise<boolean> {
