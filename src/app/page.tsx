@@ -25,7 +25,7 @@ export default function Home() {
           __html: JSON.stringify({
             "@context": "https://schema.org",
             "@graph": [
-              { "@type": "Organization", name: "Lattic", url: siteUrl(), email: "research.lattic@gmail.com" },
+              { "@type": "Organization", name: "Lattic", url: siteUrl(), logo: `${siteUrl()}/logo.png`, email: "research.lattic@gmail.com" },
               { "@type": "FAQPage", mainEntity: FAQS.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a.join(" ") || f.short } })) },
             ],
           }).replace(/</g, "\\u003c"),

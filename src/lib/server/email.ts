@@ -51,7 +51,7 @@ function layout(title: string, blocks: string[]) {
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;background:#15171c;border:1px solid #2a2e37;border-radius:20px">
 <tr><td style="padding:32px 28px;color:#d4d5d9;font-size:16px;line-height:1.6">
-<p style="margin:0 0 24px;letter-spacing:.28em;font-size:14px;color:#f4f1ec">LATTIC</p>
+<p style="margin:0 0 24px"><a href="${esc(siteUrl())}" style="text-decoration:none"><img src="${esc(siteUrl())}/email-logo.png" width="156" height="44" alt="LATTIC" style="display:block;border:0;letter-spacing:.28em;font-size:14px;color:#f4f1ec"></a></p>
 <h1 style="margin:0 0 16px;font-family:Georgia,serif;font-weight:400;font-size:28px;line-height:1.2;color:#f4f1ec">${esc(title)}</h1>
 ${blocks.join("\n")}
 </td></tr></table></td></tr></table></body></html>`;
