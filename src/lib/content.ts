@@ -287,13 +287,13 @@ export const TEAM_READY = true;
 export type Person = { name: string; role: string; line: string; photo?: string; linkedin?: string };
 export const TEAM: Person[] = [
   { name: "Naman Pareek", role: "Founder", line: "Started Lattic and leads the team.", photo: NAMAN_PHOTO, linkedin: "https://www.linkedin.com/in/naman-pareek-894252331/" },
-  { name: "Manas", role: "Vice President", line: "Works with Naman to lead Lattic." },
+  { name: "Manas", role: "Vice President", line: "Works with Naman to lead Lattic.", linkedin: "https://www.linkedin.com/in/manas-gakkar-366a47309/" },
   { name: "Rayyan", role: "COO", line: "Keeps everything running on time." },
-  { name: "Deepanshu Gupta", role: "CTO", line: "Builds and runs the website." },
+  { name: "Deepanshu Gupta", role: "CTO", line: "Builds and runs the website.", linkedin: "https://www.linkedin.com/in/deepanshugupta30/" },
   { name: "Manan Bhambhani", role: "Head of Marketing", line: "Helps more students hear about Lattic." },
-  { name: "Ayaan Chawla", role: "Head of Curriculum Design", line: "Shapes what you learn in the 8 weeks." },
-  { name: "Anya Aggarwal", role: "Head of Design", line: "Shapes how Lattic looks." },
-  { name: "Amika Mittal", role: "Head of Mentor Relations", line: "Finds our mentors and supports them." },
+  { name: "Ayaan Chawla", role: "Head of Curriculum Design", line: "Shapes what you learn in the 8 weeks.", linkedin: "https://www.linkedin.com/in/ayaan-chawla-428353361/" },
+  { name: "Anya Aggarwal", role: "Head of Design", line: "Shapes how Lattic looks.", linkedin: "https://www.linkedin.com/in/anyaaggarwal301009/" },
+  { name: "Amika Mittal", role: "Head of Mentor Relations", line: "Finds our mentors and supports them.", linkedin: "https://www.linkedin.com/in/amika-mittal/" },
 ];
 
 /* ---------- Mentors ---------- */

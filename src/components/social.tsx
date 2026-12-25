@@ -1,12 +1,12 @@
 import { cn } from "@/lib/utils";
 
 /**
- * An empty link hides its button. Lattic's own accounts aren't confirmed yet, so both are empty. The addresses used
- * before were https://www.instagram.com/research.lattic/ and https://www.linkedin.com/company/lattic/
+ * An empty link hides its button. LinkedIn is empty until someone confirms that
+ * https://www.linkedin.com/company/lattic/ is really Lattic's page.
  */
 export const LINKS = {
   naman: "https://www.linkedin.com/in/naman-pareek-894252331/",
-  instagram: "",
+  instagram: "https://www.instagram.com/research.lattic/",
   linkedin: "",
   /** WhatsApp link for people on the waitlist. Set NEXT_PUBLIC_WHATSAPP_URL in Vercel and the button appears. */
   whatsapp: /^https:\/\/\S+$/.test(process.env.NEXT_PUBLIC_WHATSAPP_URL ?? "") ? process.env.NEXT_PUBLIC_WHATSAPP_URL! : "",
