@@ -204,10 +204,10 @@ export const FAQS: { q: string; short: string; art: FaqArtKind; a: string[]; cta
   },
   {
     q: "How does a week work?",
-    short: "One live session, then pod time.",
+    short: "One live online session, then pod time.",
     art: "week",
     a: [
-      "Each week has a live session with the whole cohort, then time with your pod and a mentor on your own project.",
+      "Lattic is fully online. Each week has a live session with the whole cohort, then time with your pod and a mentor on your own project.",
       "Every session has something hands-on, and ends with a Paper of the Week: a study that sounds silly but is completely real.",
     ],
     cta: { label: "See the weeks", href: "/#program" },

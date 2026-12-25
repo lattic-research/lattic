@@ -143,7 +143,7 @@ export default function SurveyPage() {
               bars={CHARTS.projectTypes}
             />
             <BarChart still title="How useful would these features be?" note="Average score out of 5." bars={CHARTS.features} max={5 * 20} />
-            <BarChart still title="Skills students most want to improve" note="Students picked up to three." bars={CHARTS.skills} />
+            <BarChart still title="Skills students most want to improve" note="Students could pick more than one." bars={CHARTS.skills} />
             <BarChart still title="How students try to improve today" note="Students could pick more than one." bars={CHARTS.methods} />
           </div>
         </details>

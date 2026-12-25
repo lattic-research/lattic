@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { CENTER, DOT_R, LOGO_DOTS, MARK_BOX, WORDMARK, WORD_BOX } from "@/lib/logo";
 import { gsap, SplitText, useGSAP, lockScroll, unlockScroll, prefersReducedMotion, ScrollTrigger } from "@/lib/motion";
 
-/** Plays once per visit (layout.tsx skips it on later loads, and for links to a section). Set when the intro finishes (not when it starts, so React's dev double-run
+/** Plays once per visit (layout.tsx skips it on later loads, for links to a section, and for people who started on another page). Set when the intro finishes (not when it starts, so React's dev double-run
  *  doesn't skip it). Client-side navigation back to the home page then skips it. */
 let played = false;
 

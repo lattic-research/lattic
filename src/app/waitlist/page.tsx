@@ -21,6 +21,7 @@ const EXAMPLES = [
 
 const ANSWERS = [
   ["Is it free?", "Yes."],
+  ["Is it online?", "Yes, fully online. A laptop is plenty."],
   ["Do I need experience?", "No. Bring a question you're curious about, and you'll learn the rest as you go."],
   ["Do I need a lab?", "No. Every project works from home: a survey, public data, a short literature review or simple code."],
   ["How much time does it take?", "About 3 to 4 hours a week for 8 weeks."],

@@ -54,16 +54,17 @@ export default function Home() {
                 See how it works
               </ButtonLink>
             </div>
-            <ul data-hero-reveal className="mt-10 inline-grid grid-cols-[auto_auto] text-[0.85rem] text-mute sm:text-[0.92rem]">
+            <ul data-hero-reveal className="mt-10 inline-grid grid-cols-[max-content_auto_auto] text-[0.85rem] text-mute sm:text-[0.92rem]">
               {[
                 ["Grades 9–12", "no experience needed"],
+                ["Online", "all 8 weeks"],
                 ["Free", "first cohort, April 2027"],
               ].map(([big, small], i) => (
-                <li key={big} className={i === 0 ? "pr-4 sm:pr-7" : "border-l border-line px-4 sm:px-7"}>
-                  <strong className="font-display block text-[1.3rem] leading-tight font-medium whitespace-nowrap text-paper sm:text-[1.6rem]">
+                <li key={big} className={i === 0 ? "pr-3 sm:pr-6" : "border-l border-line px-3 last:pr-0 sm:px-6"}>
+                  <strong className="font-display block text-[1.08rem] leading-tight font-medium whitespace-nowrap text-paper min-[390px]:text-[1.3rem] sm:text-[1.6rem]">
                     {big}
                   </strong>
-                  {small}
+                  <span className={i === 0 ? "block max-w-[13ch] sm:max-w-none" : ""}>{small}</span>
                 </li>
               ))}
             </ul>

@@ -46,8 +46,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <script dangerouslySetInnerHTML={{ __html: VISIT_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: EARLY_SCRIPT }} />
-        {/* Skip the opening animation if they've seen it this visit, or came for a particular section. Runs before anything shows. */}
-        <script dangerouslySetInnerHTML={{ __html: `try{if(sessionStorage.getItem("lattic-intro")||location.hash)document.documentElement.dataset.introSeen="1"}catch(e){}` }} />
+        {/* Skip the opening animation if they've seen it this visit, came for a particular section, or started on another page. Runs before anything shows. */}
+        <script dangerouslySetInnerHTML={{ __html: `try{if(sessionStorage.getItem("lattic-intro")||location.hash||location.pathname!=="/")document.documentElement.dataset.introSeen="1"}catch(e){}` }} />
         <noscript>
           <style>{"[data-intro]{display:none!important}"}</style>
         </noscript>

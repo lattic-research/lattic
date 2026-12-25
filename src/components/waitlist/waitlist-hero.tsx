@@ -235,7 +235,7 @@ function Hero({ countries, inBrowser }: { countries: Country[]; inBrowser: boole
           </p>
           <ul className="mt-6 grid gap-3 text-soft">
             {[
-              ["apricot", "For students in Grades 9 to 12"],
+              ["apricot", "For students in Grades 9 to 12, fully online"],
               ["sand", "First cohort starts April 2027, completely free"],
               ["mint", "Limited seats, and the waitlist applies before the public"],
             ].map(([tone, t]) => (
