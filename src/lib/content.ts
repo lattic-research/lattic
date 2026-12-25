@@ -277,23 +277,20 @@ export const FAQS: { q: string; short: string; art: FaqArtKind; a: string[]; cta
 
 /* ---------- Team ---------- */
 
-/** Naman's photo, used on the founder and team pages. Put a portrait in public/ and write its name here, such as "/naman.jpg". */
-export const NAMAN_PHOTO = "";
-
 /** Set to false to hide the team page and its links. */
 export const TEAM_READY = true;
 
-/** `photo` (a file in public/, about 600 x 750) and `linkedin` are optional. Without a photo the card shows initials. */
-export type Person = { name: string; role: string; line: string; photo?: string; linkedin?: string };
+/** `photo` (a file in public/team/, 4:5, about 800 x 1000) and `linkedin` are optional. Without a photo the card shows initials. */
+export type Person = { name: string; role: string; photo?: string; linkedin?: string };
 export const TEAM: Person[] = [
-  { name: "Naman Pareek", role: "Founder", line: "Started Lattic and leads the team.", photo: NAMAN_PHOTO, linkedin: "https://www.linkedin.com/in/naman-pareek-894252331/" },
-  { name: "Manas Gakkar", role: "Vice President", line: "Works with Naman to lead Lattic.", linkedin: "https://www.linkedin.com/in/manas-gakkar-366a47309/" },
-  { name: "Rayyan", role: "COO", line: "Keeps everything running on time." },
-  { name: "Deepanshu Gupta", role: "CTO", line: "Builds and runs the website.", linkedin: "https://www.linkedin.com/in/deepanshugupta30/" },
-  { name: "Manan Bhambhani", role: "Head of Marketing", line: "Helps more students hear about Lattic.", linkedin: "https://www.linkedin.com/in/manan-bhambhani-102i29042/" },
-  { name: "Ayaan Chawla", role: "Head of Curriculum Design", line: "Shapes what you learn in the 8 weeks.", linkedin: "https://www.linkedin.com/in/ayaan-chawla-428353361/" },
-  { name: "Anya Aggarwal", role: "Head of Design", line: "Shapes how Lattic looks.", linkedin: "https://www.linkedin.com/in/anyaaggarwal301009/" },
-  { name: "Amika Mittal", role: "Head of Mentor Relations", line: "Finds our mentors and supports them.", linkedin: "https://www.linkedin.com/in/amika-mittal/" },
+  { name: "Naman Pareek", role: "Founder and CEO", photo: "/team/naman.jpg", linkedin: "https://www.linkedin.com/in/naman-pareek-894252331/" },
+  { name: "Deepanshu Gupta", role: "Chief Technology Officer (CTO)", photo: "/team/deepanshu.jpg", linkedin: "https://www.linkedin.com/in/deepanshugupta30/" },
+  { name: "Manas Gakkar", role: "Vice President", photo: "/team/manas.jpg", linkedin: "https://www.linkedin.com/in/manas-gakkar-366a47309/" },
+  { name: "Rayyan", role: "Chief Operating Officer (COO)", photo: "/team/rayyan.jpg" },
+  { name: "Manan Bhambhani", role: "Head of Marketing", photo: "/team/manan.jpg", linkedin: "https://www.linkedin.com/in/manan-bhambhani-102i29042/" },
+  { name: "Ayaan Chawla", role: "Head of Curriculum Design", photo: "/team/ayaan.jpg", linkedin: "https://www.linkedin.com/in/ayaan-chawla-428353361/" },
+  { name: "Anya Aggarwal", role: "Head of Design", linkedin: "https://www.linkedin.com/in/anyaaggarwal301009/" },
+  { name: "Amika Mittal", role: "Head of Mentor Relations", photo: "/team/amika.jpg", linkedin: "https://www.linkedin.com/in/amika-mittal/" },
 ];
 
 /* ---------- Mentors ---------- */

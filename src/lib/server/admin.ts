@@ -104,6 +104,7 @@ export function studentFilters(params: URLSearchParams) {
   if (params.get("grade")) add("s.grade = ?", params.get("grade"));
   if (params.get("topic")) add("? = ANY(s.topics)", params.get("topic"));
   if (params.get("heard")) add("s.heard_from = ?", params.get("heard"));
+  if (params.get("link")) add("s.source->>'link' = ?", params.get("link"));
   if (params.get("city")) add("lower(s.city) = lower(?)", params.get("city"));
   if (params.get("school")) add("lower(s.school) = lower(?)", params.get("school"));
   const status = params.get("status");

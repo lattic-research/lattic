@@ -57,7 +57,6 @@ function Card({ p }: { p: Person }) {
       <div className="px-1 pt-4 pb-1">
         <h2 className="font-semibold text-paper">{p.name}</h2>
         <p className="text-[0.92rem] text-apricot">{p.role}</p>
-        <p className="mt-2 text-[0.95rem] text-soft">{p.line}</p>
       </div>
     </li>
   );

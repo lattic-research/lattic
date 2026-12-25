@@ -21,6 +21,7 @@ npm run build    # production build
 - `/contact` contact form. Messages are saved, emailed to research.lattic@gmail.com (Reply answers the sender) and listed under Messages on `/admin`
 - `/team` the team: names, roles and photos are in `TEAM` in `src/lib/content.ts`
 - `/join` old address: `?tab=mentor` goes to `/mentors#apply`, anything else to `/waitlist`
+- Team share links (`/naman`, `/lattic` and so on): `src/lib/team-links.ts`
 - Visit counter: one count per visit, totals only (`src/lib/visits.ts`, `/api/visit`, table `lattic.visits`), shown on the admin overview
 - `/admin` everything in the database. Opens only with a code sent to research.lattic@gmail.com
 - `/privacy`, `/terms` drafts: the team must read them before launch

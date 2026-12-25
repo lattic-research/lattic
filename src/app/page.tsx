@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { ScrollFx } from "@/components/motion/scroll-fx";
 import { Container, Section, H2, Lede, ButtonLink, Dot } from "@/components/primitives";
@@ -10,7 +11,6 @@ import { VelocityMarquee } from "@/components/velocity-marquee";
 import ExpandableCardDemo from "@/components/expandable-card-demo-standard";
 import { DashedRing, DeskIcon, QuestionScribble, ReplyIcon } from "@/components/doodles";
 import { WaitlistCta } from "@/components/waitlist-cta";
-import { LogoMark } from "@/components/logo";
 import { siteUrl } from "@/lib/server/email";
 import { DIFFERENT, FAMILIAR, FAQS, OUTPUTS, PROBLEM_NUMBERS } from "@/lib/content";
 
@@ -144,9 +144,9 @@ export default function Home() {
       {/* Founder */}
       <Section id="founder">
         <div className="grid items-center gap-10 md:grid-cols-[auto_1fr] md:gap-14">
-          <div data-up className="relative mx-auto grid size-[150px] place-items-center md:mx-0 rounded-full border border-line bg-surface md:size-[190px]">
+          <div data-up className="relative mx-auto grid size-[180px] place-items-center md:mx-0 rounded-full border border-line bg-surface md:size-[220px]">
             <DashedRing className="pointer-events-none absolute -inset-3 h-[calc(100%+24px)] w-[calc(100%+24px)]" />
-            <LogoMark className="w-[58%] opacity-80" />
+            <Image src="/team/naman-home.jpg" alt="Naman Pareek looking through a microscope" width={440} height={440} sizes="(min-width: 768px) 220px, 180px" className="size-full rounded-full object-cover" />
           </div>
           <div>
             <p className="font-medium text-apricot">Why Lattic exists</p>

@@ -1,4 +1,5 @@
 import "server-only";
+import { teamLink } from "@/lib/team-links";
 import { parsePhoneNumberFromString, type CountryCode } from "libphonenumber-js/max";
 import { one, query, transaction } from "./db";
 import { newReferralCode, newToken } from "./security";
@@ -18,7 +19,7 @@ export function emailKey(email: string): string {
   return `${local}@${domain}`;
 }
 
-export type Source = Partial<Record<"utm_source" | "utm_medium" | "utm_campaign" | "referrer", string>>;
+export type Source = Partial<Record<"utm_source" | "utm_medium" | "utm_campaign" | "referrer" | "link", string>>;
 
 export function cleanSource(input: unknown): Source {
   const out: Source = {};
@@ -27,6 +28,8 @@ export function cleanSource(input: unknown): Source {
     const v = (input as Record<string, unknown>)[k];
     if (typeof v === "string" && v.trim()) out[k] = v.trim().slice(0, 120);
   }
+  const link = teamLink((input as Record<string, unknown>).link);
+  if (link) out.link = link;
   return out;
 }
 

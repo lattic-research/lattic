@@ -2,6 +2,7 @@ import { MENTORS_WAITING, guarded } from "@/lib/server/admin";
 import { mentorOne, mentorQuery, one, query } from "@/lib/server/db";
 import { json } from "@/lib/server/security";
 import { emailConnected } from "@/lib/server/email";
+import { linkName, TEAM_LINKS, type TeamLink } from "@/lib/team-links";
 
 const LIVE = "FROM lattic.students s WHERE s.removed_at IS NULL";
 const DAY = "(now() AT TIME ZONE 'Asia/Kolkata')::date";
@@ -38,6 +39,17 @@ export const GET = guarded(async () => {
     query(`SELECT source AS label, sum(n)::int AS n FROM lattic.visits WHERE day > ${DAY}-30 GROUP BY 1 ORDER BY 2 DESC, 1`),
     query(`SELECT CASE page WHEN '/' THEN 'Home' ELSE initcap(substr(page,2)) END AS label, sum(n)::int AS n FROM lattic.visits WHERE day > ${DAY}-30 GROUP BY 1 ORDER BY 2 DESC, 1`),
   ]);
+  const [linkJoins, linkVisits] = await Promise.all([
+    query<{ k: string; n: number }>(`SELECT s.source->>'link' AS k, count(*)::int AS n ${LIVE} AND s.source ? 'link' GROUP BY 1`),
+    query<{ k: string; n: number }>("SELECT source AS k, sum(n)::int AS n FROM lattic.visits GROUP BY 1"),
+  ]);
+  const links = (Object.keys(TEAM_LINKS) as TeamLink[]).map((k) => ({
+    key: k,
+    name: TEAM_LINKS[k],
+    opened: linkVisits.find((r) => r.k === linkName(k))?.n ?? 0,
+    joined: linkJoins.find((r) => r.k === k)?.n ?? 0,
+  }));
+  links.sort((a, b) => b.joined - a.joined || b.opened - a.opened);
   const unsent = await one(`SELECT count(*)::int AS n ${LIVE} AND s.bounced_at IS NULL AND NOT EXISTS (SELECT 1 FROM lattic.emails e WHERE e.student_id=s.id AND e.kind='welcome' AND e.status IN ('sent','delivered','complained','bounced'))`);
-  return json({ ok: true, totals, visits, visitDays, visitSources, visitPages, days, grades, topics, heard, cities, schools, emails, mentors: mentors?.n, messages: messages?.n, mentorEmails, mentorsWaiting: mentorsWaiting?.n, top, unsent: unsent?.n, emailConnected: emailConnected() });
+  return json({ ok: true, totals, links, visits, visitDays, visitSources, visitPages, days, grades, topics, heard, cities, schools, emails, mentors: mentors?.n, messages: messages?.n, mentorEmails, mentorsWaiting: mentorsWaiting?.n, top, unsent: unsent?.n, emailConnected: emailConnected() });
 });

@@ -1,3 +1,5 @@
+import { linkName, teamLink } from "./team-links";
+
 /** Pages that are counted. Students' private pages (/my/...) and /admin never are. */
 export const COUNTED_PAGES = ["/", "/waitlist", "/survey", "/mentors", "/founder", "/team", "/contact", "/privacy", "/terms"] as const;
 
@@ -13,7 +15,7 @@ var p=location.pathname.replace(/(.)\\/$/,"$1");if(${JSON.stringify(COUNTED_PAGE
 var h="";try{h=new URL(document.referrer).hostname}catch(e){}
 if(h===location.hostname)return;
 var q=new URLSearchParams(location.search);
-fetch("/api/visit",{method:"POST",keepalive:true,headers:{"Content-Type":"application/json"},body:JSON.stringify({page:p,host:h,tag:q.get("utm_source")||"",invite:q.has("ref")})}).catch(function(){});
+fetch("/api/visit",{method:"POST",keepalive:true,headers:{"Content-Type":"application/json"},body:JSON.stringify({page:p,host:h,tag:q.get("utm_source")||"",invite:q.has("ref"),link:q.get("from")||""})}).catch(function(){});
 };
 if(document.prerendering)document.addEventListener("prerenderingchange",go,{once:true});else go();
 }catch(e){}})()`;
@@ -30,7 +32,9 @@ const SOURCES: [RegExp, string][] = [
 ];
 
 /** Turns where they came from into one of a few fixed names, so nothing unusual is ever saved. */
-export function sourceName(v: { host?: unknown; tag?: unknown; invite?: unknown }): string {
+export function sourceName(v: { host?: unknown; tag?: unknown; invite?: unknown; link?: unknown }): string {
+  const link = teamLink(v.link);
+  if (link) return linkName(link);
   if (v.invite === true) return "Friend's invite link";
   for (const raw of [v.tag, v.host]) {
     if (typeof raw !== "string" || !raw) continue;

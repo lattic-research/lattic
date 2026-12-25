@@ -7,6 +7,7 @@ import type { Country } from "@/lib/countries";
 import { cleanCode, CODE_PATTERN, fieldErrors, GRADES, gradeLabel, HEARD_FROM, MAX_TOPICS, stepOneSchema, stepTwoSchema, suggestEmail, topicLabel, TOPICS } from "@/lib/waitlist";
 import { control, ErrorText, Field, FormAlert, Honeypot, invalid, Row, Select, Submit } from "@/components/form-fields";
 import { Container, Dot } from "@/components/primitives";
+import { teamLink } from "@/lib/team-links";
 import { HeroLight } from "@/components/hero-light";
 import { earlyValues, useEarlySubmit } from "@/lib/early";
 import { cn } from "@/lib/utils";
@@ -31,6 +32,8 @@ function readDraft(): Draft {
   }
 }
 
+const FROM_KEY = "lattic-from";
+
 function readSource() {
   const q = new URLSearchParams(window.location.search);
   const pick = (k: string) => q.get(k) ?? undefined;
@@ -39,7 +42,7 @@ function readSource() {
     const host = document.referrer && new URL(document.referrer).host;
     if (host && host !== window.location.host) referrer = host;
   } catch {}
-  return { utm_source: pick("utm_source"), utm_medium: pick("utm_medium"), utm_campaign: pick("utm_campaign"), referrer };
+  return { link: teamLink(pick("from")) ?? teamLink(store.get("session", FROM_KEY)), utm_source: pick("utm_source"), utm_medium: pick("utm_medium"), utm_campaign: pick("utm_campaign"), referrer };
 }
 
 /** Rendered on the server as an empty form, then remounted once in the browser with any saved answers. */
@@ -70,6 +73,12 @@ function Hero({ countries, inBrowser }: { countries: Country[]; inBrowser: boole
   useEarlySubmit(formOne, inBrowser);
   const card = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+
+  // Someone may open a team link, look around the site, then come back to join. Remember the link until they close the tab.
+  useEffect(() => {
+    const from = teamLink(new URLSearchParams(window.location.search).get("from"));
+    if (from) store.set("session", FROM_KEY, from);
+  }, []);
 
   const forget = () => {
     store.set("local", STUDENT_KEY, null);

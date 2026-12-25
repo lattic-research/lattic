@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Download, RefreshCw, Search, X } from "lucide-react";
 import { ADMIN_GRADES, gradeLabel, HEARD_FROM, TOPICS } from "@/lib/waitlist";
+import { TEAM_LINKS } from "@/lib/team-links";
 import { control, Select } from "@/components/form-fields";
 import { cn } from "@/lib/utils";
 
@@ -188,6 +189,7 @@ function Overview({ call, show, openTab }: { call: Call; show: (f: Record<string
         <Daily title="Sign-ups, last 30 days" noun="sign-ups" rows={d.days as Day[]} />
       </div>
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <TeamLinks rows={d.links as LinkRow[]} onPick={(link) => show({ link })} />
         <Bars title="Where visitors came from, last 30 days" rows={d.visitSources as Count[]} />
         <Bars title="First page they opened, last 30 days" rows={d.visitPages as Count[]} />
         <Bars title="Grade" rows={d.grades as Count[]} onPick={(l) => show({ grade: l.replace("Grade ", "") })} />
@@ -200,6 +202,27 @@ function Overview({ call, show, openTab }: { call: Call; show: (f: Record<string
         <Bars title="Most friends invited" rows={(d.top as { name: string; n: number; referral_code: string }[]).map((x) => ({ label: `${x.name} (${x.referral_code})`, n: x.n }))} onPick={(l) => show({ q: l.match(/\((\w+)\)$/)?.[1] ?? l })} />
       </div>
     </div>
+  );
+}
+
+type LinkRow = { key: string; name: string; opened: number; joined: number };
+function TeamLinks({ rows, onPick }: { rows: LinkRow[]; onPick: (key: string) => void }) {
+  return (
+    <section className={card}>
+      <h2 className="font-semibold">Team links, all time</h2>
+      <table className="mt-3 w-full text-[0.92rem] tabular-nums">
+        <thead><tr className="text-left text-[0.82rem] text-mute"><th className="pb-1.5 font-normal">Link</th><th className="pb-1.5 text-right font-normal">Opened</th><th className="pb-1.5 pl-4 text-right font-normal">Joined</th></tr></thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.key} className="border-t border-line">
+              <td className="py-1.5"><button type="button" className="text-soft hover:text-paper" onClick={() => onPick(r.key)}>/{r.key}</button></td>
+              <td className="py-1.5 text-right">{r.opened}</td>
+              <td className="py-1.5 pl-4 text-right font-semibold">{r.joined}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
   );
 }
 
@@ -289,12 +312,13 @@ function Students({ call, start }: { call: Call; start: Record<string, string> }
     ["grade", "Grade", [["", "Any grade"], ...ADMIN_GRADES.map((g) => [g, gradeLabel(g)] as const)]],
     ["topic", "Topic", [["", "Any topic"], ...TOPICS.map((x) => [x, x] as const)]],
     ["heard", "Heard from", [["", "Any source"], ...HEARD_FROM.map((x) => [x, x] as const)]],
+    ["link", "Team link", [["", "Any link"], ...Object.entries(TEAM_LINKS)]],
     ["sort", "Order", [["", "Newest first"], ["oldest", "Oldest first"], ["friends", "Most friends"], ["name", "Name, A to Z"]]],
   ];
   const rows = (d?.rows as Dict[]) ?? [];
   return (
     <div>
-      <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-6">
+      <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-7">
         <div className="relative sm:col-span-2 lg:col-span-1">
           <Search size={16} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-mute" aria-hidden="true" />
           <input aria-label="Search students" placeholder="Search anything" value={typed} onChange={(e) => setTyped(e.target.value)} className={cn(control, "py-2.5 pl-10")} />

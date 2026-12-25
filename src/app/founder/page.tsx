@@ -4,9 +4,7 @@ import Link from "next/link";
 import { ScrollFx } from "@/components/motion/scroll-fx";
 import { Container, Section, H2, ButtonLink, Dot } from "@/components/primitives";
 import { HeroLight } from "@/components/hero-light";
-import { LogoMark } from "@/components/logo";
 import { LINKS, LinkedInIcon } from "@/components/social";
-import { NAMAN_PHOTO } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Founder",
@@ -48,23 +46,14 @@ export default function FounderPage() {
             </p>
           </div>
 
-          {/* Portrait card: initials on the lattice until there's a photo. */}
+          {/* Portrait card: the whole photo, not cropped. */}
           <figure data-up className="m-0 justify-self-center md:justify-self-end">
-            <div className="relative w-[260px] rotate-[2deg] rounded-[22px] border border-line bg-surface p-4 shadow-[0_30px_60px_-30px_rgba(0,0,0,.8)] md:w-[300px]">
-              <div className="relative grid aspect-[4/5] place-items-center overflow-hidden rounded-[14px] bg-[radial-gradient(circle_at_30%_20%,rgba(255,176,136,.28),rgba(230,211,168,.14)_45%,#1c1f26_80%)]">
-                {NAMAN_PHOTO ? (
-                  <Image src={NAMAN_PHOTO} alt="Naman Pareek" fill sizes="300px" className="object-cover" priority />
-                ) : (
-                  <>
-                    <LogoMark className="absolute w-[78%] opacity-20" />
-                    <span aria-hidden="true" className="font-display relative text-[5rem] leading-none text-paper">NP</span>
-                  </>
-                )}
-              </div>
+            <div className="relative w-[min(320px,82vw)] rotate-[2deg] rounded-[22px] border border-line bg-surface p-3.5 shadow-[0_30px_60px_-30px_rgba(0,0,0,.8)] md:w-[min(420px,36vw)]">
+              <Image src="/team/naman-founder.jpg" alt="Naman Pareek at his desk, with the Lattic website open on his laptop" width={1080} height={1195} sizes="(min-width: 768px) 390px, 290px" className="h-auto w-full rounded-[14px]" priority />
               <figcaption className="flex items-center justify-between px-1 pt-4 pb-1">
                 <span>
                   <span className="block font-semibold">Naman Pareek</span>
-                  <span className="text-[0.9rem] text-mute">Founder, Class 11</span>
+                  <span className="text-[0.9rem] text-mute">Founder and CEO, Class 11</span>
                 </span>
                 <a
                   href={LINKS.naman}
