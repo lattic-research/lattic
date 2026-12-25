@@ -19,7 +19,7 @@ npm run build    # production build
 - `/r/CODE` a student's invite link. Opens the waitlist with their code filled in
 - `/my/TOKEN` a student's own page: friend count, invite link, remove me. The link is the key, so treat it as a secret
 - `/contact` contact form. Messages are saved, emailed to research.lattic@gmail.com (Reply answers the sender) and listed under Messages on `/admin`
-- `/team` the team, hidden until `TEAM_READY` is true in `src/lib/content.ts`
+- `/team` the team: names, roles and photos are in `TEAM` in `src/lib/content.ts`
 - `/join` old address: `?tab=mentor` goes to `/mentors#apply`, anything else to `/waitlist`
 - `/admin` everything in the database. Opens only with a code sent to research.lattic@gmail.com
 - `/privacy`, `/terms` drafts: the team must read them before launch

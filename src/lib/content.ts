@@ -280,13 +280,20 @@ export const FAQS: { q: string; short: string; art: FaqArtKind; a: string[]; cta
 /** Naman's photo, used on the founder and team pages. Put a portrait in public/ and write its name here, such as "/naman.jpg". */
 export const NAMAN_PHOTO = "";
 
-/** The team page and its links stay hidden until this is true. Switch it on once everyone below has agreed to be listed. */
-export const TEAM_READY = false;
+/** Set to false to hide the team page and its links. */
+export const TEAM_READY = true;
 
-export type Person = { name: string; role: string; photo?: string; line?: string; linkedin?: string };
+/** `photo` (a file in public/, about 600 x 750) and `linkedin` are optional. Without a photo the card shows initials. */
+export type Person = { name: string; role: string; line: string; photo?: string; linkedin?: string };
 export const TEAM: Person[] = [
-  { name: "Naman Pareek", role: "Founder", photo: NAMAN_PHOTO, linkedin: "https://www.linkedin.com/in/naman-pareek-894252331/" },
-  { name: "Deepanshu Gupta", role: "Head of Tech" },
+  { name: "Naman Pareek", role: "Founder", line: "Started Lattic and leads the team.", photo: NAMAN_PHOTO, linkedin: "https://www.linkedin.com/in/naman-pareek-894252331/" },
+  { name: "Manas", role: "Vice President", line: "Works with Naman to lead Lattic." },
+  { name: "Rayyan", role: "COO", line: "Keeps everything running on time." },
+  { name: "Deepanshu Gupta", role: "CTO", line: "Builds and runs the website." },
+  { name: "Manan Bhambhani", role: "Head of Marketing", line: "Helps more students hear about Lattic." },
+  { name: "Ayaan Chawla", role: "Head of Curriculum Design", line: "Shapes what you learn in the 8 weeks." },
+  { name: "Anya Aggarwal", role: "Head of Design", line: "Shapes how Lattic looks." },
+  { name: "Amika Mittal", role: "Head of Mentor Relations", line: "Finds our mentors and supports them." },
 ];
 
 /* ---------- Mentors ---------- */
