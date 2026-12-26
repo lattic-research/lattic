@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { mentorQuery, one, query } from "./db";
 import { json, newSixDigitCode, newToken, sameOrigin, sha256 } from "./security";
 import { emailConnected, sendAdminCode } from "./email";
+import { GRADES, TOPICS } from "@/lib/waitlist";
 import { linkName, TEAM_LINKS, type TeamLink } from "@/lib/team-links";
 
 /** The only address that can open the admin page. On purpose this is in the code, not a setting. */
@@ -125,6 +126,8 @@ export function studentFilters(params: URLSearchParams) {
 
 /** One row per team link, including the ones nobody has used yet. The names come from our own code, never from a visitor. */
 const LINK_ROWS = (Object.keys(TEAM_LINKS) as TeamLink[]).map((k) => `('${k}','${linkName(k).replaceAll("'", "''")}')`).join(",");
+const TOPIC_ROWS = TOPICS.map((t) => `('${t.replaceAll("'", "''")}')`).join(",");
+const GRADE_COLUMNS = GRADES.map((g) => `count(s.id) FILTER (WHERE s.grade='${g}')::int AS ${g === "Other" ? "other_grade" : `grade_${g}`}`).join(", ");
 const COUNTS = "f.removed_at IS NULL AND f.bounced_at IS NULL";
 
 /**
@@ -155,6 +158,20 @@ export const TABLES = {
     sql: `SELECT f.created_at, f.name AS new_student, f.email AS new_student_email, r.name AS invited_by, r.email AS invited_by_email, r.referral_code AS invite_code,
           CASE WHEN ${COUNTS} THEN 'Yes' WHEN f.removed_at IS NOT NULL THEN 'No, removed' ELSE 'No, email bounced' END AS counts, f.flags, f.id AS student_id
           FROM lattic.students f JOIN lattic.students r ON r.id = f.referred_by`,
+  },
+  // A student who picked 3 topics counts once in each of the 3, so the totals add up to more than the number of students.
+  topics: {
+    read: query,
+    order: "students DESC, topic",
+    sql: `SELECT t.topic, count(s.id)::int AS students,
+          coalesce(round(100.0 * count(s.id) / nullif((SELECT count(*) FROM lattic.students a WHERE a.removed_at IS NULL AND cardinality(a.topics) > 0), 0))::int, 0) || '%' AS share_of_students, ${GRADE_COLUMNS}
+          FROM (VALUES ${TOPIC_ROWS}) t(topic) LEFT JOIN lattic.students s ON t.topic = ANY(s.topics) AND s.removed_at IS NULL GROUP BY t.topic`,
+  },
+  "topic-entries": {
+    read: query,
+    order: "topic, joined_at DESC, name",
+    sql: `SELECT t.topic, s.name, CASE s.grade WHEN 'Other' THEN s.grade_other ELSE 'Grade ' || s.grade END AS grade, s.school, s.city, s.email, s.created_at AS joined_at, s.id AS student_id
+          FROM lattic.students s CROSS JOIN LATERAL unnest(s.topics) t(topic) WHERE s.removed_at IS NULL`,
   },
   questions: { read: query, order: "created_at DESC", sql: "SELECT s.question, s.topics, s.name, CASE s.grade WHEN 'Other' THEN s.grade_other ELSE 'Grade ' || s.grade END AS grade, s.school, s.city, s.email, s.created_at, s.id AS student_id FROM lattic.students s WHERE s.question IS NOT NULL AND s.removed_at IS NULL" },
   mentors: {

@@ -91,7 +91,7 @@ function SignIn({ onDone }: { onDone: () => void }) {
 const MENU = [
   ["Start", [["overview", "Overview"]]],
   ["Website", [["visitors", "Visitors"], ["team-links", "Team links"]]],
-  ["Students", [["students", "All students"], ["student-numbers", "Student numbers"], ["invites", "Friend invites"], ["questions", "Their questions"]]],
+  ["Students", [["students", "All students"], ["topics", "Topics"], ["student-numbers", "Student numbers"], ["invites", "Friend invites"], ["questions", "Their questions"]]],
   ["Mentors", [["mentors", "Mentor applications"], ["mentor-numbers", "Mentor numbers"]]],
   ["Messages", [["messages", "Contact messages"]]],
   ["Records", [["student-emails", "Student emails"], ["mentor-emails", "Mentor emails"], ["activity", "Admin activity"], ["downloads", "Downloads"]]],
@@ -103,6 +103,7 @@ const ABOUT: Record<Section, string> = {
   visitors: "How many visits the website gets and where they come from. Only totals are kept, never who visited.",
   "team-links": "Each team member's link: how often it was opened and how many students joined from it.",
   students: "Everyone on the waitlist. Tap a student to see everything about them, edit or remove them.",
+  topics: "How many students chose each topic. A student who picked 3 topics is counted 3 times, once in each.",
   "student-numbers": "Grades, topics, cities, schools and how students heard about Lattic.",
   invites: "Who invited whom. A student gets priority access when 3 friends count.",
   questions: "The research questions students told us they're curious about.",
@@ -169,6 +170,7 @@ function Dashboard({ onSignedOut }: { onSignedOut: () => void }) {
           {section === "team-links" && <Table key="team-links" call={call} name="team-links" empty="No links yet." onRow={(r) => show({ link: String(r.link).split("/").pop()! })} rowLabel="See who" />}
           {section === "students" && <Students key={JSON.stringify(filters)} call={call} start={filters} />}
           {section === "student-numbers" && <StudentNumbers call={call} show={show} />}
+          {section === "topics" && <Topics call={call} show={show} />}
           {section === "invites" && (
             <div className="grid grid-cols-[minmax(0,1fr)] gap-10">
               <Part title="Students who invited friends"><Table key="inviters" call={call} name="inviters" empty="Nobody has invited a friend yet." /></Part>
@@ -356,6 +358,22 @@ function StudentNumbers({ call, show }: { call: Call; show: (f: Record<string, s
   );
 }
 
+function Topics({ call, show }: { call: Call; show: (f: Record<string, string>) => void }) {
+  const d = useInsights(call);
+  if (!d) return <Loading />;
+  if (!d.ok) return <p role="alert" className="text-[#ff9f9f]">{d.error}</p>;
+  const topics = d.topics as Count[];
+  const entries = topics.reduce((sum, t) => sum + t.n, 0);
+  const students = (d.steps as Count[]).find((s) => s.label.startsWith("Finished"))?.n ?? 0;
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-10">
+      <p className="text-soft"><strong className="text-paper">{entries}</strong> topic {entries === 1 ? "entry" : "entries"} from <strong className="text-paper">{students}</strong> {students === 1 ? "student" : "students"}. Students choose topics in step 2, so anyone who stopped after step 1 isn&apos;t here yet.</p>
+      <Part title="Students in each topic"><Table key="topics" call={call} name="topics" empty="No topics yet." onRow={(r) => show({ topic: String(r.topic) })} rowLabel="See students" /></Part>
+      <Part title="Every entry"><Table key="topic-entries" call={call} name="topic-entries" empty="Nobody has chosen a topic yet." /></Part>
+    </div>
+  );
+}
+
 function MentorNumbers({ call }: { call: Call }) {
   const d = useInsights(call);
   if (!d) return <Loading />;
@@ -374,6 +392,8 @@ function MentorNumbers({ call }: { call: Call }) {
 const FILES: [string, string, string][] = [
   ["students", "All students", "Every detail about every student on the list"],
   ["team-links", "Team links", "Opened, joined and finished, for each person"],
+  ["topics", "Topics", "How many students chose each topic, and their grades"],
+  ["topic-entries", "Every topic entry", "One row for each topic a student chose"],
   ["visits", "Visits", "Totals for each day, page and place"],
   ["inviters", "Students who invited friends", "With how many friends count"],
   ["invites", "Every friend who joined", "Who invited whom"],
