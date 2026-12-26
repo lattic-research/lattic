@@ -41,7 +41,7 @@ export async function POST(request: Request) {
     // anyone could type someone else's address.
     let emailed = false;
     if (emailConnected()) {
-      const recent = await one("SELECT 1 AS x FROM lattic.emails WHERE student_id=$1 AND created_at > now() - interval '10 minutes'", [existing.id]);
+      const recent = await one("SELECT 1 AS x FROM lattic.emails WHERE student_id=$1 AND kind='welcome' AND created_at > now() - interval '10 minutes'", [existing.id]);
       if (!recent) after(() => sendWelcome(existing.id));
       emailed = true;
     }

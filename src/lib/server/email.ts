@@ -1,5 +1,6 @@
 import "server-only";
-import { mentorOne, mentorQuery, one, query } from "./db";
+import { mentorOne, mentorQuery, one, query, transaction } from "./db";
+import { COUNTS } from "./students";
 import { FRIENDS_FOR_PRIORITY, firstName } from "@/lib/waitlist";
 
 /**
@@ -102,6 +103,64 @@ export async function sendWelcome(studentId: string): Promise<string> {
     console.error("[email] welcome failed", err);
     return "failed";
   }
+}
+
+/** Students with 3 friends who haven't had their priority email. One that is still being sent isn't waiting. */
+export const PRIORITY_WAITING = `FROM lattic.students s WHERE s.removed_at IS NULL AND s.bounced_at IS NULL
+  AND (SELECT count(*) FROM lattic.students f WHERE f.referred_by=s.id AND ${COUNTS}) >= ${FRIENDS_FOR_PRIORITY}
+  AND NOT EXISTS (SELECT 1 FROM lattic.emails e WHERE e.student_id=s.id AND e.kind='priority access'
+    AND (e.status IN ('sent','delivered','complained','bounced') OR (e.status='sending' AND e.created_at > now() - interval '10 minutes')))`;
+
+export function priorityMessage(s: { name: string; email: string; grade: string; page_token: string }): Message {
+  const first = firstName(s.name);
+  const page = `${siteUrl()}/my/${s.page_token}`;
+  const thanks = `${FRIENDS_FOR_PRIORITY} friends joined Lattic with your link. Thank you for sharing it.`;
+  const what = "When applications open in January, you can apply before the rest of the waitlist. We'll email your priority link to this address, so keep an eye on your inbox.";
+  const twelve = s.grade === "12" ? "You'll have finished school by April, so we'll also tell you about other ways to join." : "";
+  const now = "Until then, write down the question you can't stop thinking about. A rough version is fine.";
+  return {
+    to: s.email,
+    subject: `${first}, you've unlocked priority access`,
+    text: [`Hi ${first},`, thanks, what, twelve, now, `Your page: ${page}`, "Under 18? Show this email to your parent or guardian.", "Team Lattic", `Don't want to be on the list? Remove yourself here: ${page}#remove`].filter(Boolean).join("\n\n"),
+    html: layout(`Priority access unlocked, ${first}.`, [
+      p(esc(thanks)),
+      p(`<strong style="color:#f4f1ec">${esc(what)}</strong>`),
+      twelve ? p(esc(twelve)) : "",
+      p(esc(now)),
+      button(page, "See your page"),
+      small("The button opens your own page. Keep it private, because anyone with that link can see it."),
+      small("Under 18? Show this email to your parent or guardian."),
+      small(`Questions? Just reply. Don't want to be on the list? <a href="${esc(page)}#remove" style="color:#a4a7af">Remove me</a>`),
+    ]),
+  };
+}
+
+/** Sends the priority email if this student has 3 friends and hasn't had it yet. Each student gets it once. Never throws. */
+export async function sendPriority(studentId: string): Promise<string> {
+  try {
+    const claimed = await transaction(async (c) => {
+      // Two friends can join at the same moment. The lock makes the second one wait, and then find the email already there.
+      await c.query("SELECT 1 FROM lattic.students WHERE id=$1 FOR UPDATE", [studentId]);
+      const s = (await c.query<{ name: string; email: string; grade: string; page_token: string }>(`SELECT s.name, s.email, s.grade, s.page_token ${PRIORITY_WAITING} AND s.id=$1`, [studentId])).rows[0];
+      if (!s) return null;
+      const m = priorityMessage(s);
+      const id = (await c.query<{ id: string }>("INSERT INTO lattic.emails (student_id, kind, to_email, subject, status) VALUES ($1,'priority access',$2,$3,'sending') RETURNING id", [studentId, m.to, m.subject])).rows[0].id;
+      return { m, id };
+    });
+    if (!claimed) return "not needed";
+    const r = await deliver(claimed.m, claimed.id);
+    await query("UPDATE lattic.emails SET status=$2, provider_id=$3, error=$4, updated_at=now() WHERE id=$1", [claimed.id, r.status, r.status === "sent" ? r.id : null, r.status === "failed" ? r.error : null]);
+    return r.status;
+  } catch (err) {
+    console.error("[email] priority email failed", err);
+    return "failed";
+  }
+}
+
+/** A friend has just been confirmed, so the person who invited them may have reached 3. */
+export async function checkInviter(friendId: string) {
+  const f = await one<{ referred_by: string | null }>("SELECT referred_by FROM lattic.students WHERE id=$1", [friendId]).catch(() => null);
+  if (f?.referred_by) await sendPriority(f.referred_by);
 }
 
 type MentorRow = { name: string; email: string; institution: string; degree: string; field: string; hours: string };

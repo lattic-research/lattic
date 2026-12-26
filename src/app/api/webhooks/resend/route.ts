@@ -1,6 +1,7 @@
+import { after } from "next/server";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { mentorQuery, query } from "@/lib/server/db";
-import { forwardReceived } from "@/lib/server/email";
+import { checkInviter, forwardReceived } from "@/lib/server/email";
 import { json } from "@/lib/server/security";
 
 /**
@@ -41,6 +42,9 @@ export async function POST(request: Request) {
     const temporary = event.data?.bounce?.type?.toLowerCase() === "transient";
     if (status === "bounced" && !temporary && rows[0]?.student_id)
       await query("UPDATE lattic.students SET bounced_at=now() WHERE id=$1 AND email=$2", [rows[0].student_id, rows[0].to_email]);
+    // The friend's address is real, so they count for good. That may be the third friend for whoever invited them.
+    const friend = rows[0]?.student_id;
+    if (status === "delivered" && friend) after(() => checkInviter(friend));
     if (!rows.length) {
       // Not a student's email, so look in the mentor database.
       const mentor = await mentorQuery<{ mentor_id: string }>(

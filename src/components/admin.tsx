@@ -215,7 +215,7 @@ function Overview({ call, show, open }: { call: Call; show: (f: Record<string, s
   const t = d.totals as Record<string, number>, v = d.visits as Record<string, number>, p = d.problems as Record<string, number>;
   const unsent = d.unsent as number, mentorsWaiting = d.mentorsWaiting as number;
   const busy = sending.startsWith("Sending");
-  const sendAll = async (who: "students" | "mentors") => {
+  const sendAll = async (who: "students" | "mentors" | "priority") => {
     if (busy) return;
     let since: string | undefined, sent = 0, failed = 0;
     for (;;) {
@@ -239,6 +239,8 @@ function Overview({ call, show, open }: { call: Call; show: (f: Record<string, s
   const todo: [string, string, () => void][] = [];
   if (!d.emailConnected) todo.push(["Email isn't connected yet, so nothing is being sent.", "See emails", () => open("student-emails")]);
   if (unsent) todo.push([`${many(unsent, "student hasn't", "students haven't")} had their welcome email.`, "Send now", () => void sendAll("students")]);
+  const priorityWaiting = d.priorityWaiting as number;
+  if (priorityWaiting) todo.push([`${many(priorityWaiting, "student has", "students have")} 3 friends but no priority email yet.`, "Send now", () => void sendAll("priority")]);
   if (mentorsWaiting) todo.push([`${many(mentorsWaiting, "mentor hasn't", "mentors haven't")} had their confirmation email.`, "Send now", () => void sendAll("mentors")]);
   if (t.flagged) todo.push([`${many(t.flagged, "sign-up looks", "sign-ups look")} unusual, such as a throwaway email.`, "Check", () => show({ status: "flagged" })]);
   if (t.bounced) todo.push([`${many(t.bounced, "student's email", "students' emails")} bounced, so we can't reach them.`, "See who", () => show({ status: "bounced" })]);

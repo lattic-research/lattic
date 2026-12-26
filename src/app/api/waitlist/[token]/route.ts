@@ -1,7 +1,7 @@
 import { after, connection } from "next/server";
 import { emailSchema, fieldErrors, stepTwoSchema } from "@/lib/waitlist";
 import { allow, failed, json, networkId, sameOrigin, tooMany } from "@/lib/server/security";
-import { sendWelcome } from "@/lib/server/email";
+import { checkInviter, sendWelcome } from "@/lib/server/email";
 import { byToken, changeEmail, deleteStudent, parsePhone, saveStepTwo, toStatus } from "@/lib/server/students";
 
 type Ctx = { params: Promise<{ token: string }> };
@@ -44,6 +44,8 @@ export async function PATCH(request: Request, { params }: Ctx) {
     const phone = parsePhone(parsed.data.phone, parsed.data.phoneCountry);
     if (!phone.ok) return json({ ok: false, errors: { phone: "That number doesn't look right for this country. Fix it, or leave it empty." } }, 400);
     const r = await saveStepTwo(s, { ...parsed.data, phone: phone.value, phoneCountry: phone.country });
+    // An invite code typed in step 2 can be someone's third friend. By now their welcome email has usually arrived.
+    if (r.ok && !s.referred_by && parsed.data.code && ["sent", "delivered"].includes(s.email_status ?? "")) after(() => checkInviter(s.id));
     return r.ok ? json({ ok: true }) : json({ ok: false, errors: { code: r.error } }, 400);
   } catch (err) {
     console.error("[waitlist] update failed", err);
