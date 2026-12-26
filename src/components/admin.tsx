@@ -558,9 +558,9 @@ function Students({ call, start }: { call: Call; start: Record<string, string> }
             </tbody>
           </table>
         ) : (
-        <table className="w-full min-w-[980px] border-collapse text-left text-[0.92rem]">
+        <table className="w-full min-w-[1080px] border-collapse text-left text-[0.92rem]">
           <thead className="bg-surface text-mute">
-            <tr>{["Student", "Grade", "City", "School", "Topics", "Friends", "Heard from", "Joined", "Status"].map((h) => <th key={h} scope="col" className="px-3.5 py-3 font-medium whitespace-nowrap">{h}</th>)}</tr>
+            <tr>{["Student", "Grade", "City", "School", "Topics", "Friends", "Joined from", "Heard from", "Joined", "Status"].map((h) => <th key={h} scope="col" className="px-3.5 py-3 font-medium whitespace-nowrap">{h}</th>)}</tr>
           </thead>
           <tbody>
             {rows.map((s) => (
@@ -571,6 +571,7 @@ function Students({ call, start }: { call: Call; start: Record<string, string> }
                 <td className="px-3.5 py-3">{say(s.school)}</td>
                 <td className="max-w-[210px] px-3.5 py-3">{say(s.topics)}</td>
                 <td className="px-3.5 py-3 tabular-nums">{String(s.friends)}</td>
+                <td className="px-3.5 py-3">{s.team_link ? <span className="font-medium text-apricot">{TEAM_LINKS[s.team_link as keyof typeof TEAM_LINKS] ?? String(s.team_link)}</span> : <span className="text-mute">{s.invited_by ? "Friend's invite" : "No team link"}</span>}</td>
                 <td className="px-3.5 py-3">{s.invited_by ? `${s.invited_by}` : s.heard_from === "Other" ? say(s.heard_other) : say(s.heard_from)}</td>
                 <td className="px-3.5 py-3 whitespace-nowrap">{when(s.created_at)}</td>
                 <td className="px-3.5 py-3"><Badges s={s} /></td>
