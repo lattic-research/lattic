@@ -111,23 +111,28 @@ export const PRIORITY_WAITING = `FROM lattic.students s WHERE s.removed_at IS NU
   AND NOT EXISTS (SELECT 1 FROM lattic.emails e WHERE e.student_id=s.id AND e.kind='priority access'
     AND (e.status IN ('sent','delivered','complained','bounced') OR (e.status='sending' AND e.created_at > now() - interval '10 minutes')))`;
 
-export function priorityMessage(s: { name: string; email: string; grade: string; page_token: string }): Message {
+export function priorityMessage(s: { name: string; email: string; grade: string; referral_code: string; page_token: string }): Message {
   const first = firstName(s.name);
   const page = `${siteUrl()}/my/${s.page_token}`;
+  const invite = `${siteUrl()}/r/${s.referral_code}`;
   const thanks = `${FRIENDS_FOR_PRIORITY} friends joined Lattic with your link. Thank you for sharing it.`;
   const what = "When applications open in January, you can apply before the rest of the waitlist. We'll email your priority link to this address, so keep an eye on your inbox.";
   const twelve = s.grade === "12" ? "You'll have finished school by April, so we'll also tell you about other ways to join." : "";
   const now = "Until then, write down the question you can't stop thinking about. A rough version is fine.";
+  const more = "Know someone else with a question they can't let go of? Send them your link too. Every friend who joins the waitlist can apply before the public, so you're giving them a head start.";
   return {
     to: s.email,
     subject: `${first}, you've unlocked priority access`,
-    text: [`Hi ${first},`, thanks, what, twelve, now, `Your page: ${page}`, "Under 18? Show this email to your parent or guardian.", "Team Lattic", `Don't want to be on the list? Remove yourself here: ${page}#remove`].filter(Boolean).join("\n\n"),
+    text: [`Hi ${first},`, thanks, what, twelve, now, `Don't stop at ${FRIENDS_FOR_PRIORITY}. ${more}`, `Your invite link: ${invite}`, `Your page: ${page}`, "Under 18? Show this email to your parent or guardian.", "Team Lattic", `Don't want to be on the list? Remove yourself here: ${page}#remove`].filter(Boolean).join("\n\n"),
     html: layout(`Priority access unlocked, ${first}.`, [
       p(esc(thanks)),
       p(`<strong style="color:#f4f1ec">${esc(what)}</strong>`),
       twelve ? p(esc(twelve)) : "",
       p(esc(now)),
-      button(page, "See your page"),
+      `<h2 style="margin:28px 0 10px;font-family:Georgia,serif;font-weight:400;font-size:22px;line-height:1.25;color:#ffb088">Don't stop at ${FRIENDS_FOR_PRIORITY}.</h2>`,
+      p(esc(more)),
+      button(page, "Invite more friends"),
+      p(`Your link: <a href="${esc(invite)}" style="color:#ffb088">${esc(invite.replace(/^https?:\/\//, ""))}</a>`),
       small("The button opens your own page. Keep it private, because anyone with that link can see it."),
       small("Under 18? Show this email to your parent or guardian."),
       small(`Questions? Just reply. Don't want to be on the list? <a href="${esc(page)}#remove" style="color:#a4a7af">Remove me</a>`),
@@ -141,7 +146,7 @@ export async function sendPriority(studentId: string): Promise<string> {
     const claimed = await transaction(async (c) => {
       // Two friends can join at the same moment. The lock makes the second one wait, and then find the email already there.
       await c.query("SELECT 1 FROM lattic.students WHERE id=$1 FOR UPDATE", [studentId]);
-      const s = (await c.query<{ name: string; email: string; grade: string; page_token: string }>(`SELECT s.name, s.email, s.grade, s.page_token ${PRIORITY_WAITING} AND s.id=$1`, [studentId])).rows[0];
+      const s = (await c.query<{ name: string; email: string; grade: string; referral_code: string; page_token: string }>(`SELECT s.name, s.email, s.grade, s.referral_code, s.page_token ${PRIORITY_WAITING} AND s.id=$1`, [studentId])).rows[0];
       if (!s) return null;
       const m = priorityMessage(s);
       const id = (await c.query<{ id: string }>("INSERT INTO lattic.emails (student_id, kind, to_email, subject, status) VALUES ($1,'priority access',$2,$3,'sending') RETURNING id", [studentId, m.to, m.subject])).rows[0].id;
