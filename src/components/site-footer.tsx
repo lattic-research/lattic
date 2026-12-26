@@ -17,6 +17,10 @@ export function SiteFooter() {
           <p className="mt-4 max-w-[40ch] leading-relaxed">
             A student-run research community for Grades 8 to 12. Eight weeks, small pods and mentors.
           </p>
+          <p className="mt-3">
+            Built with the support of{" "}
+            <a className="text-soft underline decoration-line underline-offset-4 hover:text-paper" href="https://www.learners-club.org/" target="_blank" rel="noopener">Learners&apos; Club</a>
+          </p>
         </div>
         <nav aria-label="Footer">
           <ul className="grid grid-cols-2 gap-x-6 [&_a]:inline-block [&_a]:py-1.5">
