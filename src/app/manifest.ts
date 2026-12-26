@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Lattic",
     short_name: "Lattic",
-    description: "A student-run, 8-week research cohort for Grades 9 to 12.",
+    description: "A student-run, 8-week research cohort for Grades 8 to 12.",
     start_url: "/",
     display: "browser",
     background_color: "#0c0d10",

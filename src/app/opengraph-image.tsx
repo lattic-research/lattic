@@ -18,7 +18,7 @@ export default function Image() {
             <div style={{ display: "flex", fontSize: 70, lineHeight: 1.06, letterSpacing: -2 }}>Real research, with a mentor.</div>
             <div style={{ display: "flex", marginTop: 28, fontSize: 32, lineHeight: 1.35, color: "#cfd0d4" }}>Your own question, real data and a Demo Day, in 8 weeks.</div>
           </div>
-          <div style={{ display: "flex", marginTop: 44, fontSize: 28, color: "#ffb088" }}>Grades 9 to 12. First cohort free.</div>
+          <div style={{ display: "flex", marginTop: 44, fontSize: 28, color: "#ffb088" }}>Grades 8 to 12. First cohort free.</div>
         </div>
         {/* eslint-disable-next-line jsx-a11y/alt-text */}
         <img src={`data:image/svg+xml;base64,${Buffer.from(logo).toString("base64")}`} width={430} height={481} style={{ position: "absolute", left: 710, top: 74 }} />

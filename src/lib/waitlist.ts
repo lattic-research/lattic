@@ -4,9 +4,7 @@ import { z } from "zod";
 
 export const FRIENDS_FOR_PRIORITY = 3;
 /** What a student can pick on the form. */
-export const GRADES = ["9", "10", "11", "12", "Other"] as const;
-/** Admin also knows Grade 8, which early sign-ups could pick. */
-export const ADMIN_GRADES = ["8", ...GRADES] as const;
+export const GRADES = ["8", "9", "10", "11", "12", "Other"] as const;
 export const TOPICS = [
   "Biology and health",
   "Mind and behaviour",
@@ -82,7 +80,7 @@ export const adminEditSchema = z
     name,
     email: emailSchema,
     ...gradeFields,
-    grade: z.enum(ADMIN_GRADES, { message: "Choose your grade." }),
+    grade: z.enum(GRADES, { message: "Choose your grade." }),
     city: z.string().trim().max(80),
     school: z.string().trim().max(120),
     question: z.string().trim().max(300),

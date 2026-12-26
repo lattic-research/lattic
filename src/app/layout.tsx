@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     template: "%s | Lattic",
   },
   description:
-    "A student-run, 8-week research cohort for Grades 9 to 12. Pick a real question, collect real data and present it at Demo Day. No lab needed, and the first cohort is free.",
+    "A student-run, 8-week research cohort for Grades 8 to 12. Pick a real question, collect real data and present it at Demo Day. No lab needed, and the first cohort is free.",
 };
 
 export const viewport: Viewport = { themeColor: "#0c0d10", colorScheme: "dark" };

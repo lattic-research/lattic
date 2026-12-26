@@ -184,10 +184,10 @@ export type FaqArtKind = "who" | "lab" | "week" | "time" | "mentors" | "free" | 
 export const FAQS: { q: string; short: string; art: FaqArtKind; a: string[]; cta: { label: string; href: string } }[] = [
   {
     q: "Who is it for?",
-    short: "Grades 9 to 12.",
+    short: "Grades 8 to 12.",
     art: "who",
     a: [
-      "Any student in Grades 9 to 12 with a question they can't stop thinking about. You don't need experience, contacts or a perfect topic.",
+      "Any student in Grades 8 to 12 with a question they can't stop thinking about. You don't need experience, contacts or a perfect topic.",
       "Bring the question. We'll help you shape it into something you can actually test.",
     ],
     cta: { label: "Join", href: "/waitlist" },

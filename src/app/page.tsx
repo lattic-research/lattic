@@ -56,7 +56,7 @@ export default function Home() {
             </div>
             <ul data-hero-reveal className="mt-10 inline-grid grid-cols-[max-content_auto_auto] text-[0.85rem] text-mute sm:text-[0.92rem]">
               {[
-                ["Grades 9–12", "no experience needed"],
+                ["Grades 8–12", "no experience needed"],
                 ["Online", "all 8 weeks"],
                 ["Free", "first cohort, April 2027"],
               ].map(([big, small], i) => (

@@ -15,7 +15,7 @@ export function SiteFooter() {
             <LogoWordmark className="w-[96px]" stroke={1.2} />
           </p>
           <p className="mt-4 max-w-[40ch] leading-relaxed">
-            A student-run research community for Grades 9 to 12. Eight weeks, small pods and mentors.
+            A student-run research community for Grades 8 to 12. Eight weeks, small pods and mentors.
           </p>
         </div>
         <nav aria-label="Footer">

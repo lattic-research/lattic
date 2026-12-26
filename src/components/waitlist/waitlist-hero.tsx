@@ -235,7 +235,7 @@ function Hero({ countries, inBrowser }: { countries: Country[]; inBrowser: boole
           </p>
           <ul className="mt-6 grid gap-3 text-soft">
             {[
-              ["apricot", "For students in Grades 9 to 12, fully online"],
+              ["apricot", "For students in Grades 8 to 12, fully online"],
               ["sand", "First cohort starts April 2027, completely free"],
               ["mint", "Limited seats, and the waitlist applies before the public"],
             ].map(([tone, t]) => (
@@ -290,7 +290,7 @@ function Hero({ countries, inBrowser }: { countries: Country[]; inBrowser: boole
               </Field>
               {d.grade === "Other" && (
                 <Field id="gradeOther" label="Tell us your grade or year" error={errors.gradeOther}>
-                  <input maxLength={60} placeholder="For example: Grade 8, or a gap year" {...text("gradeOther")} />
+                  <input maxLength={60} placeholder="For example: a gap year" {...text("gradeOther")} />
                 </Field>
               )}
               <div className="mt-1 mb-4">
