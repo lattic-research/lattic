@@ -295,8 +295,8 @@ function Hero({ countries, inBrowser }: { countries: Country[]; inBrowser: boole
               )}
               <div className="mt-1 mb-4">
                 <div className="flex items-start gap-3 text-[0.95rem] text-soft">
-                  <input id="consent" name="consent" type="checkbox" checked={d.consent} onChange={(e) => set("consent", e.target.checked)} className="mt-1 size-[19px] shrink-0 accent-apricot" {...invalid(errors.consent, "consent")} />
-                  <span>
+                  <input id="consent" name="consent" type="checkbox" checked={d.consent} onChange={(e) => set("consent", e.target.checked)} aria-labelledby="consent-text" className="mt-1 size-[19px] shrink-0 accent-apricot" {...invalid(errors.consent, "consent")} />
+                  <span id="consent-text">
                     <label htmlFor="consent">I agree to the </label>
                     <Link href="/privacy" target="_blank" className={quietLink}>Privacy Policy</Link> and <Link href="/terms" target="_blank" className={quietLink}>Terms</Link>
                     <label htmlFor="consent">. If I&apos;m under 18, I&apos;ve asked my parent or guardian.</label>

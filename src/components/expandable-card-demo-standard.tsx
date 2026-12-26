@@ -10,7 +10,8 @@
  *  - Questions are compact rows with a plus at every size (the source stacks big pictures on phones, which made the
  *    list several screens long). The row only opens the answer; the link lives inside the open card.
  *  - CTA links are internal, so no target="_blank", and clicking one closes the card first.
- *  - List cards are keyboard-operable (role="button", Enter/Space), and the close button has a label.
+ *  - List cards are keyboard-operable (role="button", Enter/Space), and the close button has a label. It sits inside the card and shows at every
+ *    size (the source hides it on computers).
  *  - Wrapped in MotionConfig reducedMotion="user": the source has no reduced-motion handling, the site does.
  */
 
@@ -94,27 +95,6 @@ export default function ExpandableCardDemo() {
       <AnimatePresence>
         {active && typeof active === "object" ? (
           <div className="fixed inset-0 z-[100] grid place-items-center p-3 sm:p-6">
-            <motion.button
-              key={`button-${active.q}-${id}`}
-              layout
-              initial={{
-                opacity: 0,
-              }}
-              animate={{
-                opacity: 1,
-              }}
-              exit={{
-                opacity: 0,
-                transition: {
-                  duration: 0.05,
-                },
-              }}
-              aria-label="Close"
-              className="absolute top-4 right-4 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-paper lg:hidden"
-              onClick={() => setActive(null)}
-            >
-              <CloseIcon />
-            </motion.button>
             <motion.div
               layoutId={`card-${active.q}-${id}`}
               ref={ref}
@@ -122,8 +102,19 @@ export default function ExpandableCardDemo() {
               role="dialog"
               aria-modal="true"
               aria-label={active.q}
-              className="flex max-h-[calc(100svh-24px)] w-full max-w-[500px] flex-col sm:max-h-[calc(100svh-48px)] outline-none overflow-hidden rounded-3xl border border-line bg-surface"
+              className="relative flex max-h-[calc(100svh-24px)] w-full max-w-[500px] flex-col sm:max-h-[calc(100svh-48px)] outline-none overflow-hidden rounded-3xl border border-line bg-surface"
             >
+              <motion.button
+                type="button"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0, transition: { duration: 0.05 } }}
+                aria-label="Close"
+                className="absolute top-3 right-3 z-10 flex size-10 cursor-pointer items-center justify-center rounded-full bg-paper transition-colors hover:bg-apricot"
+                onClick={() => setActive(null)}
+              >
+                <CloseIcon />
+              </motion.button>
               <motion.div layoutId={`image-${active.q}-${id}`} className="shrink-0">
                 <FaqArt kind={active.art} className="h-40 w-full sm:h-56 md:h-64" />
               </motion.div>
